@@ -199,14 +199,14 @@
         <div class="card">
           <h2><svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>模型供應商</h2>
           <p class="sub">預設使用平台提供的模型；也可以換成你自己的 OpenAI 相容供應商。</p>
-          <div class="field">
+          <div class="field radio-row">
             <label><input type="radio" name="model-mode" value="platform" checked> 平台預設</label>
             <label><input type="radio" name="model-mode" value="custom"> 自訂供應商</label>
           </div>
           <div id="model-custom-fields" hidden>
             <div class="field">
               <label>供應商</label>
-              <select id="model-provider" class="provider-select" style="width:100%;border:1px solid var(--border);border-radius:calc(var(--radius)*0.8);padding:10px 12px;font-size:0.9375rem;background:var(--card);color:var(--foreground)"></select>
+              <select id="model-provider"></select>
               <div class="hint" id="model-provider-hint"></div>
             </div>
             <div class="field" id="model-baseurl-field" hidden>
@@ -220,13 +220,14 @@
               <div class="hint" id="model-key-mask-hint" hidden>目前金鑰：<span class="num" id="model-key-mask"></span>（留空表示不修改）</div>
               <div class="error-text"></div>
             </div>
-            <div class="field">
+            <div class="field" id="model-name-field">
               <label>模型名稱</label>
-              <div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap">
-                <input id="model-name" list="model-name-list" placeholder="例如 gpt-5.6-luna" style="flex:1;font-family:'Fira Code',monospace;font-size:0.875rem">
+              <div class="model-row">
+                <select id="model-name-select" hidden></select>
+                <input id="model-name" placeholder="例如 gpt-5.6-luna">
                 <button class="btn btn-secondary" id="btn-fetch-models" type="button">從供應商拉取</button>
               </div>
-              <datalist id="model-name-list"></datalist>
+              <div class="hint" id="model-name-hint"></div>
               <div class="error-text"></div>
             </div>
           </div>
@@ -575,28 +576,74 @@ function refreshProviderUi() {
   document.getElementById("model-provider-hint").textContent =
     key === "mirasim" ? "Base URL 由平台環境設定，不需填寫。" : key === "custom" ? "" : `Base URL：${PROVIDERS[key].baseUrl}`;
 }
-providerSelect.addEventListener("change", refreshProviderUi);
+// 模型名稱：拉取成功才顯示下拉（<select>）；自訂、拉取失敗或選「手動輸入」時用文字框
+const MANUAL_MODEL = "__manual__";
+const modelNameInput = document.getElementById("model-name");
+const modelNameSelect = document.getElementById("model-name-select");
+const modelNameHint = document.getElementById("model-name-hint");
+function showModelSelect(on) {
+  modelNameSelect.hidden = !on;
+  modelNameInput.hidden = on;
+}
+function currentModel() {
+  return modelNameSelect.hidden ? modelNameInput.value.trim() : modelNameSelect.value;
+}
+function resetModelList() {
+  showModelSelect(false);
+  modelNameHint.textContent = "";
+  document.getElementById("model-name-field").classList.remove("has-error");
+}
+function failModelFetch(msg) {
+  showModelSelect(false);
+  showFieldError("model-name", msg);
+}
+function fillModelOptions(models, current) {
+  modelNameSelect.innerHTML = "";
+  const ids = [...new Set([...(current ? [current] : []), ...models])];
+  for (const id of ids) {
+    const note = id === current && !models.includes(id) ? "（目前設定，不在清單中）" : "";
+    modelNameSelect.add(new Option(`${id}${note}`, id));
+  }
+  modelNameSelect.add(new Option("手動輸入模型名稱", MANUAL_MODEL));
+  modelNameSelect.value = current || ids[0];
+}
+providerSelect.addEventListener("change", () => {
+  refreshProviderUi();
+  resetModelList();
+});
+modelNameSelect.addEventListener("change", () => {
+  if (modelNameSelect.value !== MANUAL_MODEL) {
+    modelNameInput.value = modelNameSelect.value;
+    return;
+  }
+  showModelSelect(false);
+  modelNameHint.textContent = "想改回清單，請再按一次「從供應商拉取」";
+  modelNameInput.focus();
+});
 
-// 從供應商拉模型清單 → datalist
+// 從供應商拉模型清單 → 下拉；失敗在模型名稱欄位顯示紅字原因
 document.getElementById("btn-fetch-models").addEventListener("click", async () => {
   const baseUrl = selectedProviderBaseUrl();
   const apiKey = document.getElementById("model-api-key").value.trim();
-  const list = document.getElementById("model-name-list");
-  list.innerHTML = "";
-  if (!baseUrl) return showFieldError("model-base-url", "請先填 Base URL");
+  const current = modelNameInput.value.trim();
+  if (!baseUrl) {
+    if (providerSelect.value === "mirasim") return failModelFetch("mirasim 的 Base URL 由平台環境設定，無法從這裡拉取，請手動輸入模型名稱");
+    return showFieldError("model-base-url", "請先填 Base URL");
+  }
   if (!apiKey) return showFieldError("model-api-key", "請先填 API key 才能拉取模型");
   try {
     const res = await fetch(`${baseUrl.replace(/\/$/, "")}/models`, { headers: { authorization: `Bearer ${apiKey}` } });
     if (!res.ok) throw new Error("拉取失敗，請確認金鑰");
     const data = await res.json();
-    for (const m of data.data ?? []) {
-      const opt = document.createElement("option");
-      opt.value = m.id;
-      list.appendChild(opt);
-    }
-    toast(`已拉取 ${(data.data ?? []).length} 個模型`);
+    const models = (data.data ?? []).map((m) => m.id);
+    if (models.length === 0) throw new Error("供應商沒有回傳模型清單，請手動輸入模型名稱");
+    document.getElementById("model-name-field").classList.remove("has-error");
+    fillModelOptions(models, current);
+    showModelSelect(true);
+    modelNameHint.textContent = `已拉取 ${models.length} 個模型`;
+    toast(`已拉取 ${models.length} 個模型`);
   } catch (err) {
-    showFieldError("model-name", err.message ?? "拉取失敗");
+    failModelFetch(err.message ?? "拉取失敗");
   }
 });
 
@@ -604,10 +651,12 @@ async function loadModelSettings() {
   const m = await api(`/api/model-settings/${slug}`);
   document.querySelector(`input[name="model-mode"][value="${m.mode}"]`).checked = true;
   document.getElementById("model-custom-fields").hidden = m.mode !== "custom";
-  providerSelect.value = m.provider ?? "custom";
+  // 沒有已存的自訂設定時（後端會回 custom），預設第一個內建供應商
+  providerSelect.value = m.mode === "custom" && m.provider ? m.provider : "openai";
   refreshProviderUi();
   document.getElementById("model-base-url").value = m.baseUrl ?? "";
-  document.getElementById("model-name").value = m.model ?? "";
+  modelNameInput.value = m.model ?? "";
+  resetModelList();
   document.getElementById("model-api-key").value = "";
   const hint = document.getElementById("model-key-mask-hint");
   hint.hidden = !m.apiKeyMask;
@@ -630,7 +679,7 @@ document.getElementById("btn-save-model").addEventListener("click", async () => 
       const provider = providerSelect.value;
       const baseUrl = provider === "custom" ? document.getElementById("model-base-url").value.trim() : undefined;
       const apiKey = document.getElementById("model-api-key").value.trim();
-      const model = document.getElementById("model-name").value.trim();
+      const model = currentModel();
       if (provider === "custom" && !baseUrl) return showFieldError("model-base-url", "請填 Base URL");
       if (!model) return showFieldError("model-name", "請填模型名稱");
       await api(`/api/model-settings/${slug}`, { method: "PUT", body: { mode: "custom", provider, ...(baseUrl ? { baseUrl } : {}), ...(apiKey ? { apiKey } : {}), model } });

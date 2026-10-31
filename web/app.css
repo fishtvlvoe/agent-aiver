@@ -100,6 +100,15 @@ svg.icon-sm { width: 16px; height: 16px; }
 .field .hint { font-size: 0.75rem; color: var(--muted-foreground); margin-top: 4px; }
 .field .error-text { font-size: 0.8125rem; color: var(--destructive); margin-top: 4px; display: none; }
 .field.has-error .error-text { display: block; }
+/* 單選列：圓點與文字同一列、靠左（覆寫 .field label 的 block 與 .field input 的全寬） */
+.field.radio-row { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.field.radio-row label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; font-size: 0.9375rem; cursor: pointer; }
+.field.radio-row input { width: auto; margin: 0; padding: 0; border: 0; accent-color: var(--primary); }
+/* 供應商／模型下拉與文字框共用樣式 */
+.field select { width: 100%; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); padding: 10px 12px; font-size: 0.9375rem; background: var(--card); color: var(--foreground); }
+.model-row { display: flex; gap: 8px; align-items: stretch; }
+.model-row > select, .model-row > input { flex: 1; min-width: 0; font-family: 'Fira Code', monospace; font-size: 0.875rem; }
+.model-row > .btn { flex-shrink: 0; }
 
 /* 底部導覽（<768 拇指操作） */
 .bottom-nav {
@@ -293,7 +302,7 @@ tbody tr:hover { background: var(--background); }
   .sidebar {
     display: block; width: 240px; flex-shrink: 0;
     background: var(--card); border-right: 1px solid var(--border);
-    padding: 16px; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    padding: 16px; position: sticky; top: 0; align-self: stretch; overflow-y: auto;
   }
   .content { flex: 1; }
 }

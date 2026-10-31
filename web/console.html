@@ -372,7 +372,7 @@ function groupCardHtml(seq) {
       </div>
       <div class="field">
         <label>供應商</label>
-        <select class="g-provider" style="width:100%;border:1px solid var(--border);border-radius:calc(var(--radius)*0.8);padding:10px 12px;font-size:0.9375rem;background:var(--card);color:var(--foreground)">
+        <select class="g-provider">
           ${Object.entries(PROVIDERS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join("")}
         </select>
         <div class="hint g-provider-hint"></div>
@@ -384,15 +384,17 @@ function groupCardHtml(seq) {
       <div class="field">
         <label>API key</label>
         <input type="password" class="g-apikey" autocomplete="off" placeholder="sk-...">
-        <div class="hint g-key-hint" hidden>目前金鑰：<span class="num g-key-mask"></span>（留空沿用）</div>
+        <div class="hint g-key-hint" hidden>目前金鑰：<span class="num g-key-mask"></span>（留空表示不修改）</div>
       </div>
-      <div class="field">
+      <div class="field g-model-field">
         <label>模型名稱</label>
-        <div style="display:flex;gap:8px;align-items:stretch;flex-wrap:wrap">
-          <input class="g-model" list="g-model-list-${seq}" placeholder="例如 gpt-5.6-luna" style="flex:1;font-family:'Fira Code',monospace;font-size:0.875rem">
+        <div class="model-row">
+          <select class="g-model-select" hidden></select>
+          <input class="g-model" placeholder="例如 gpt-5.6-luna">
           <button class="btn btn-secondary btn-fetch-models" type="button">從供應商拉取</button>
         </div>
-        <datalist id="g-model-list-${seq}"></datalist>
+        <div class="hint g-model-hint"></div>
+        <div class="error-text"></div>
       </div>
     </div>`;
 }
@@ -414,7 +416,11 @@ function addGroupCard(group = {}) {
     card.querySelector(".g-key-hint").hidden = false;
     card.querySelector(".g-key-mask").textContent = group.apiKeyMask;
   }
-  select.addEventListener("change", () => refreshGroupUi(card));
+  select.addEventListener("change", () => {
+    refreshGroupUi(card);
+    resetGroupModelList(card);
+  });
+  card.querySelector(".g-model-select").addEventListener("change", () => onGroupModelSelect(card));
   card.querySelector(".btn-del-group").addEventListener("click", () => {
     card.remove();
     renumberGroups();
@@ -432,7 +438,7 @@ function refreshGroupUi(card) {
   const key = card.querySelector(".g-provider").value;
   card.querySelector(".g-baseurl-field").hidden = key !== "custom";
   card.querySelector(".g-provider-hint").textContent =
-    key === "mirasim" ? "Base URL 由平台環境設定。" : key === "custom" ? "" : `Base URL：${PROVIDERS[key].baseUrl}`;
+    key === "mirasim" ? "Base URL 由平台環境設定，不需填寫。" : key === "custom" ? "" : `Base URL：${PROVIDERS[key].baseUrl}`;
 }
 
 function groupBaseUrl(card) {
@@ -440,23 +446,71 @@ function groupBaseUrl(card) {
   return PROVIDERS[key]?.baseUrl ?? (key === "custom" ? card.querySelector(".g-baseurl").value.trim() : null);
 }
 
+// 模型名稱：拉取成功才顯示下拉（<select>）；自訂、拉取失敗或選「手動輸入」時用文字框
+const MANUAL_MODEL = "__manual__";
+function showGroupModelSelect(card, on) {
+  card.querySelector(".g-model-select").hidden = !on;
+  card.querySelector(".g-model").hidden = on;
+}
+function groupModel(card) {
+  const sel = card.querySelector(".g-model-select");
+  return sel.hidden ? card.querySelector(".g-model").value.trim() : sel.value;
+}
+function resetGroupModelList(card) {
+  showGroupModelSelect(card, false);
+  card.querySelector(".g-model-hint").textContent = "";
+  card.querySelector(".g-model-field").classList.remove("has-error");
+}
+function failGroupModelFetch(card, msg) {
+  showGroupModelSelect(card, false);
+  card.querySelector(".g-model-field").classList.add("has-error");
+  card.querySelector(".g-model-field .error-text").textContent = msg;
+}
+function fillGroupModelOptions(card, models, current) {
+  const sel = card.querySelector(".g-model-select");
+  sel.innerHTML = "";
+  const ids = [...new Set([...(current ? [current] : []), ...models])];
+  for (const id of ids) {
+    const note = id === current && !models.includes(id) ? "（目前設定，不在清單中）" : "";
+    sel.add(new Option(`${id}${note}`, id));
+  }
+  sel.add(new Option("手動輸入模型名稱", MANUAL_MODEL));
+  sel.value = current || ids[0];
+}
+function onGroupModelSelect(card) {
+  const sel = card.querySelector(".g-model-select");
+  if (sel.value !== MANUAL_MODEL) {
+    card.querySelector(".g-model").value = sel.value;
+    return;
+  }
+  showGroupModelSelect(card, false);
+  card.querySelector(".g-model-hint").textContent = "想改回清單，請再按一次「從供應商拉取」";
+  card.querySelector(".g-model").focus();
+}
+
 async function fetchGroupModels(card) {
+  const key = card.querySelector(".g-provider").value;
   const baseUrl = groupBaseUrl(card);
   const apiKey = card.querySelector(".g-apikey").value.trim();
-  const list = card.querySelector("datalist");
-  list.innerHTML = "";
-  if (!baseUrl || !apiKey) return;
+  const current = card.querySelector(".g-model").value.trim();
+  if (!baseUrl) {
+    return failGroupModelFetch(card, key === "mirasim" ? "mirasim 的 Base URL 由平台環境設定，無法從這裡拉取，請手動輸入模型名稱" : "請先填 Base URL");
+  }
+  if (!apiKey) return failGroupModelFetch(card, "請先填 API key 才能拉取模型");
   try {
     const res = await fetch(`${baseUrl.replace(/\/$/, "")}/models`, { headers: { authorization: `Bearer ${apiKey}` } });
     if (!res.ok) throw new Error("拉取失敗，請確認金鑰");
     const data = await res.json();
-    for (const m of data.data ?? []) {
-      const opt = document.createElement("option");
-      opt.value = m.id;
-      list.appendChild(opt);
-    }
-    toast(`已拉取 ${(data.data ?? []).length} 個模型`);
-  } catch { /* 紅字交由儲存驗證呈現 */ }
+    const models = (data.data ?? []).map((m) => m.id);
+    if (models.length === 0) throw new Error("供應商沒有回傳模型清單，請手動輸入模型名稱");
+    card.querySelector(".g-model-field").classList.remove("has-error");
+    fillGroupModelOptions(card, models, current);
+    showGroupModelSelect(card, true);
+    card.querySelector(".g-model-hint").textContent = `已拉取 ${models.length} 個模型`;
+    toast(`已拉取 ${models.length} 個模型`);
+  } catch (err) {
+    failGroupModelFetch(card, err.message ?? "拉取失敗");
+  }
 }
 
 document.getElementById("btn-add-group").addEventListener("click", () => {
@@ -486,7 +540,7 @@ document.getElementById("btn-save-platform-model").addEventListener("click", asy
       provider,
       ...(provider === "custom" ? { baseUrl: card.querySelector(".g-baseurl").value.trim() } : {}),
       ...(card.querySelector(".g-apikey").value.trim() ? { apiKey: card.querySelector(".g-apikey").value.trim() } : {}),
-      model: card.querySelector(".g-model").value.trim(),
+      model: groupModel(card),
     };
   });
   try {
