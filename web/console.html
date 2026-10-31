@@ -29,7 +29,7 @@ dialog .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; ma
 
 <div id="app" hidden>
 <div class="drawer" id="drawer">
-  <div class="drawer-mask" onclick="toggleDrawer(false)"></div>
+  <div class="drawer-mask" id="drawer-mask"></div>
   <div class="drawer-panel">
     <strong>平台中台</strong>
     <ul class="drawer-nav">
@@ -54,7 +54,7 @@ dialog .dialog-actions { display: flex; gap: 12px; justify-content: flex-end; ma
 
   <div class="content">
     <header class="topbar">
-      <button class="icon-btn hamburger" onclick="toggleDrawer(true)" aria-label="選單">
+      <button class="icon-btn hamburger" id="btn-hamburger" aria-label="選單">
         <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <h1 id="page-title">總覽</h1>
@@ -200,6 +200,8 @@ if (!login.ok) {
   route();
 }
 addEventListener("hashchange", route);
+document.getElementById("btn-hamburger").addEventListener("click", () => toggleDrawer(true));
+document.getElementById("drawer-mask").addEventListener("click", () => toggleDrawer(false));
 
 function route() {
   const name = PAGES[location.hash.replace(/^#/, "")] ? location.hash.replace(/^#/, "") : "overview";
@@ -252,7 +254,6 @@ async function loadTenants() {
     const usageText = `${used.toLocaleString("en-US")} / 5,000`;
     const badge = STATUS_BADGE[t.status] ?? t.status;
     const toggleLabel = t.status === "disabled" ? "啟用" : "停用";
-    const enterBtn = `<button class="action-btn" onclick="enterStore('${t.slug}')">進入店家</button>`;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `<td></td><td class="num"></td><td>${badge}</td><td class="num">${usageText}</td><td></td>`;

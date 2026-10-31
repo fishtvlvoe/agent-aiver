@@ -19,11 +19,11 @@
 
 <div id="impersonation-bar" hidden style="background:var(--warning-bg,#fffbeb);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;font-size:0.875rem">
   <span>⚠️ 管理員檢視模式（正在檢視店家：<strong id="impersonation-slug"></strong>）</span>
-  <button class="btn btn-secondary btn-sm" onclick="exitImpersonation()">返回中台</button>
+  <button class="btn btn-secondary btn-sm" id="btn-exit-impersonation">返回中台</button>
 </div>
 <div id="app" hidden>
 <div class="drawer" id="drawer">
-  <div class="drawer-mask" onclick="toggleDrawer(false)"></div>
+  <div class="drawer-mask" id="drawer-mask"></div>
   <div class="drawer-panel">
     <strong>店家後台</strong>
     <ul class="drawer-nav">
@@ -60,7 +60,7 @@
 
   <div class="content">
     <header class="topbar">
-      <button class="icon-btn hamburger" onclick="toggleDrawer(true)" aria-label="選單">
+      <button class="icon-btn hamburger" id="btn-hamburger" aria-label="選單">
         <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <h1 id="page-title">知識庫</h1>
@@ -315,6 +315,9 @@ async function exitImpersonation() {
   location.href = "/console.html";
 }
 addEventListener("hashchange", route);
+document.getElementById("btn-hamburger").addEventListener("click", () => toggleDrawer(true));
+document.getElementById("drawer-mask").addEventListener("click", () => toggleDrawer(false));
+document.getElementById("btn-exit-impersonation").addEventListener("click", exitImpersonation);
 
 function route() {
   const hash = location.hash.replace(/^#/, "") || "knowledge";
