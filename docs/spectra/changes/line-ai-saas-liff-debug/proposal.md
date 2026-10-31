@@ -8,6 +8,13 @@
 2. **登入失敗時 gate 訊息誤導** — 任何登入失敗（含已在 LINE 內、但帳號沒權限）都顯示「請從 LINE 開啟」。應依 `login.reason` 區分：no-liff（真．LIFF 外）/ auth-failed（帳號未開通，要顯示 userId 給管理員）/ wrong-role。已局部修（admin/console gate 顯示原因＋userId），**待部署驗證**。
 3. **測試手機的 LINE userId 未註冊** — 走查手機（adb 14b4c2f8）的 LINE 帳號不是 `U4e82e03e3cd09d5d164ec1da341e76eb`（Fish 本人），POST /api/auth/liff 回 403，無法進後台。需要：畫面顯示 userId（問題 2 已做）→ 管理員把 userId 加進 platform_admins 或 tenants.admin_line_user_id。**還缺「後台邀請/開通」功能**——第一版只能手動 SQL，應在中台加「新增管理員/店家管理員」UI（或先用 SQL 頂）。
 4. **加好友與 LIFF 的關係未釐清** — 手機開 LIFF 出現「加入好友」開關（LIFF Add friend option 設為 On normal）。老魚指示：要加好友打開。需確認：LIFF 開啟是否必須先加 OA 好友；idToken 驗證與好友狀態無關，理論上不用。待驗證：不加好友直接開 LIFF 能不能登入。
+
+**實測結論（2026-11-01）**：無法判斷。
+- 證據：`/tmp/liff-1.png`（開 LIFF 後載入中）、`/tmp/liff-2.png`（直接進入「知識庫」頁，本月 1/5,000）、`/tmp/liff-4.png`（「設定」分頁「綁定設定」，LINE 金鑰表單為空）。
+- 未出現「加入好友」提示或開關，也沒有出現登入閘門。手機上的 LINE 帳號開 LIFF 後直接進入已登入的店家後台。
+- 無法判斷的原因：這台手機的 LINE 帳號已經是登入狀態，沒有走到首次登入流程，所以「不加好友能不能登入」沒被測到。畫面上也看不出這個帳號是否已是官方帳號好友。
+- 因此 B5 目前不能驗收。要判斷需要一個未登入、且確定不是好友的帳號，或由老魚決定是否清除該 LIFF 的登入狀態後重測（本次未清除）。
+- 另外注意：與 proposal 問題 3 的前提（測試手機不能進後台）不符，這台手機的 LINE 帳號目前有後台存取權，需要確認是哪個帳號。
 5. **web/app.js 與 src/lib/format.js 雙份維護** — 前端 fmtMoney/fmtDate/fmtTime 是複本，易漂移。應改成 build 時注入或共用模組。
 7. **管理員沒有入口**（已修）— 中台在 /console.html 但 LIFF endpoint 只開 /admin，管理員帳號登入被判 wrong-role 擋住。修法：admin.html 偵測 admin 角色自動 location.replace("/console.html")（同一 LIFF webview 內導航，liff SDK 仍可用）。已部署。
 6. **走查還沒走完**：知識庫新增 FAQ → 手機問 → 回覆命中；未命中→後台紅點；用量頁；模型設定頁；中台 console.html。續走時遇到的新問題繼續記在這裡。
