@@ -57,7 +57,7 @@
 - [ ] C4（部分完成：步驟文件已寫 `docs/sr-drafts/onboarding-steps.md`，commit bc07a89；userId 沒取得，因為 Android 測試手機的 LINE 帳號已經是登入狀態、直接進後台，與問題 3 前提不符。待老魚確認該帳號是誰）`[Haiku]` 測試手機取得 userId（問題 3）：用 adb 手機開 LIFF，在登入閘門畫面讀出 userId（只看畫面、不輸入任何密碼），把「如何開通」的步驟寫成 `docs/sr-drafts/onboarding-steps.md`。**實際把該帳號設為管理員屬授予權限，不在無人值守範圍，留給老魚在 C9 決定**。驗收：B4 前半；證據：閘門截圖路徑
 - [ ] C5（實測無法判斷：手機帳號已登入、未走到首次登入；已把結論寫入 proposal 問題 4。要判斷需另一個未登入且確定非好友的帳號，待老魚決定）`[Haiku]` 不加好友開 LIFF 的實測（問題 4）：驗收 B5，結論寫回 proposal 問題 4
 - [x] C6（部分）`[Haiku]` 關 3 走查。證據：scripts/width-scan.mjs（commit 7cd7cc1、b01b933），PM 重跑 117 pass，/tmp/walk/width-scan.json 40 筆 0 溢出（桌面 390/768/1024/1440 × 店家 5 頁＋中台 4 頁＋首頁）；Android 實機只走到知識庫、對話、用量、設定四頁，模型頁與 LINE 設定頁因 ☰ 選單打不開未看到，轉 C11；未測管理員導向中台：B6 在 Android 實機＋桌面四個寬度逐頁跑，產出截圖與問題清單。寬度掃描做成可重跑的腳本放進 repo
-- [ ] C10 `[Haiku]` 修模型頁（依 acceptance-backlog 編號 2～5）：①店家後台手機單選列排版 ②供應商預設選第一個內建供應商（不預設「自訂」），選了只剩 API key＋模型 ③模型名稱在拉取後變成可見下拉 ④中台側欄全高。驗收：B1、B2、B6；證據：修前修後截圖、`node --test` 全綠、`node scripts/width-scan.mjs` 全通過
+- [x] C10 `[Haiku]` 修模型頁（依 acceptance-backlog 編號 2～5）：①店家後台手機單選列排版 ②供應商預設選第一個內建供應商（不預設「自訂」），選了只剩 API key＋模型 ③模型名稱在拉取後變成可見下拉 ④中台側欄全高。驗收：B1、B2、B6；證據：commit fbfb9e2；PM 重跑 119 pass／0 fail、build 通過；/tmp/walk/after-*.png 四張（單選同列、模型下拉、側欄全高）；width-scan 40 筆全通過；Pages 已部署 38e1a4e0，線上 curl 確認。遺留：390 寬模型下拉偏窄、長名稱截斷（小問題，記入 backlog）
 - [ ] C11 `[Haiku]` Android 實機 ☰ 選單打不開（C6 發現）：用 `adb shell uiautomator dump` 查 ☰ 實際座標與事件，判斷是頁面 bug 還是點擊座標問題，修好後補走模型頁與 LINE 設定頁。排在 C10 之後（同動 web/admin.html）
 - [ ] C7 `[PM]` 逐項核對 C1～C6 證據，重跑 `node --test test/`、`npm run build`，主資料夾勾選
 - [ ] C8 `[PM]` `spectra analyze`、`spectra validate` 全 Clean，更新 `flow-status.md`
