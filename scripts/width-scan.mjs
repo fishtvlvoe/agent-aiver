@@ -27,7 +27,7 @@ const WIDTHS = [390, 768, 1024, 1440];
 const PAGES = [
   { role: "none", file: "index.html", hash: "", label: "首頁 index" },
   { role: "store", file: "admin.html", hash: "knowledge", label: "店家-知識庫" },
-  { role: "store", file: "admin.html", hash: "conversations", label: "店家-對話" },
+  { role: "store", file: "admin.html", hash: "conversations", label: "店家-對話", shot: false },
   { role: "store", file: "admin.html", hash: "usage", label: "店家-用量" },
   { role: "store", file: "admin.html", hash: "model", label: "店家-模型" },
   { role: "store", file: "admin.html", hash: "line", label: "店家-LINE設定" },
@@ -168,9 +168,13 @@ async function main() {
             await sleep(2500);
             const { result } = await cdp.send("Runtime.evaluate", { expression: MEASURE, returnByValue: true }, sessionId);
             const m = result.value;
-            const shot = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: m.iw, height: Math.min(4000, m.sh || 2000), scale: 1 } }, sessionId).catch(() => null);
-            if (shot) writeFileSync(join(OUT, `${name}.png`), Buffer.from(shot.data, "base64"));
-            results.push({ page: p.label, width: w, overflow: m.overflow, sw: m.sw, iw: m.iw, offenders: m.offenders, count: m.count, shot: join(OUT, `${name}.png`) });
+            // 對話頁含客戶訊息，不存截圖（shot: false）
+            let shotPath = null;
+            if (p.shot !== false) {
+              const shot = await cdp.send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width: m.iw, height: Math.min(4000, m.sh || 2000), scale: 1 } }, sessionId).catch(() => null);
+              if (shot) { shotPath = join(OUT, `${name}.png`); writeFileSync(shotPath, Buffer.from(shot.data, "base64")); }
+            }
+            results.push({ page: p.label, width: w, overflow: m.overflow, sw: m.sw, iw: m.iw, offenders: m.offenders, count: m.count, shot: shotPath });
           } catch (e) {
             results.push({ page: p.label, width: w, error: e.message });
           }
