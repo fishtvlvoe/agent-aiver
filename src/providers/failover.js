@@ -6,8 +6,9 @@ export async function chatWithFailover(providers, args) {
     try {
       const result = await provider.chat(args);
       return { ...result, providerFailed: false };
-    } catch {
-      // 這家失敗，換下一家
+    } catch (e) {
+      // 這家失敗，換下一家；log 供診斷（wrangler tail）
+      console.log("[provider] failed", JSON.stringify({ name: provider.name ?? "?", error: String(e?.message ?? e).slice(0, 200) }));
     }
   }
   return {

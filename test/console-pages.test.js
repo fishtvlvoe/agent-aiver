@@ -120,7 +120,7 @@ test("model-settings GET：預設 null；PUT 驗證通過才寫 KV", async () =>
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, opts) => {
     assert.equal(url, "https://api.openai.com/v1/models");
-    assert.equal(opts.headers.authorization, "Bearer platform-key");
+    assert.equal(opts.headers.Authorization, "Bearer platform-key");
     return { status: 200, ok: true, json: async () => ({}) };
   };
   try {
@@ -171,9 +171,9 @@ test("問題 13：平台多組 failover 鍊依序嘗試（壞組跳過用好組�
   const kv = makeFakeKv();
   const calls = [];
   const mockFetch = async (url, opts) => {
-    calls.push({ url, auth: opts.headers?.authorization });
+    calls.push({ url, auth: opts.headers?.Authorization });
     if (url.includes("api.line.me")) return { status: 200, ok: true, json: async () => ({}) };
-    if (opts.headers?.authorization === "Bearer bad-key") return { status: 500, ok: false, json: async () => ({}) };
+    if (opts.headers?.Authorization === "Bearer bad-key") return { status: 500, ok: false, json: async () => ({}) };
     return { status: 200, ok: true, json: async () => ({ choices: [{ message: { content: "ok" } }], usage: {} }) };
   };
   // 平台多組 failover：第一組壞、第二組好 → 應打到第二組

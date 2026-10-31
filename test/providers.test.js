@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createOpenAIProvider } from "../src/providers/official.js";
+import { createOpenAIProvider, providersFromEnv } from "../src/providers/official.js";
 
 const OK_RESPONSE = {
   choices: [{ message: { content: "你好，這是答案" } }],
@@ -51,4 +51,19 @@ test("provider：逾時（AbortController）會拒絕", async () => {
     () => provider.chat({ system: "s", storeCard: "", faqs: "", history: [], maxTokens: 10 }),
     /timeout/,
   );
+});
+
+test("Gemini provider 用 GEMINI_MODEL（或預設），不沿用 MODEL", async () => {
+  const bodies = [];
+  const mockFetch = async (url, opts) => {
+    bodies.push({ url, model: JSON.parse(opts.body).model });
+    return jsonRes(200, OK_RESPONSE);
+  };
+  const chat = (env) => providersFromEnv({ MODEL: "gpt-5.6-luna", GEMINI_API_KEY: "k", ...env }, mockFetch)[0].chat({
+    system: "s", storeCard: "", faqs: "", history: [], maxTokens: 5,
+  });
+  await chat({});
+  await chat({ GEMINI_MODEL: "gemini-3.5-flash-lite" });
+  assert.deepEqual(bodies.map((b) => b.model), ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
+  assert.ok(bodies.every((b) => b.url.startsWith("https://generativelanguage.googleapis.com/")));
 });

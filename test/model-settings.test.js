@@ -54,7 +54,7 @@ const put = (body) => new Request("http://x/api/model-settings/store-a", { metho
 
 const modelsOkFetch = async (url, opts) => {
   assert.match(url, /\/models$/);
-  assert.equal(opts.headers.authorization, "Bearer custom-key-1234");
+  assert.equal(opts.headers.Authorization, "Bearer custom-key-1234");
   return { status: 200, ok: true, json: async () => ({ data: [] }) };
 };
 const modelsFailFetch = async () => ({ status: 401, ok: false, json: async () => ({}) });
@@ -106,7 +106,7 @@ test("9.3 整合：tenant custom 時 chat 走自訂 baseUrl", async () => {
 
   const calls = [];
   const mockFetch = async (url, opts) => {
-    calls.push({ url, auth: opts.headers?.authorization });
+    calls.push({ url, auth: opts.headers?.Authorization });
     if (url.includes("api.line.me")) return { status: 200, ok: true, json: async () => ({}) };
     return { status: 200, ok: true, json: async () => ({ choices: [{ message: { content: "ok" } }], usage: {} }) };
   };

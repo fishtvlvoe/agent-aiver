@@ -30,7 +30,7 @@ export async function probeProvider(baseUrl, apiKey, fetchImpl = fetch) {
   if (!baseUrl || !apiKey) return false;
   try {
     const res = await fetchImpl(`${baseUrl.replace(/\/$/, "")}/models`, {
-      headers: { authorization: `Bearer ${apiKey}` },
+      headers: { Authorization: `Bearer ${apiKey}` },
     });
     return res.ok;
   } catch {
