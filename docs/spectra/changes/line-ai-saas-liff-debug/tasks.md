@@ -62,8 +62,8 @@
 - [x] C12 `[Haiku]` 修 ☰ 選單／遮罩／返回中台改 addEventListener＋補防漂移測試。驗收：B6；證據：commit d58af25；PM 重跑 120 pass／0 fail；/tmp/walk/c12-drawer-open-390.png（admin）、c12-console-drawer-open-390.png；width-scan 40 筆 0 溢出；Pages 已部署 1a79a878，線上 admin／console inline onclick=0
 - [x] C13（實機走查完成：☰ 開關正常；單選仍是舊排版＝實機吃到快取的舊 CSS，轉 C14；「LINE 連線異常」＝該店家 LINE 金鑰尚為空，為真實狀態；證據 commit ed19d43、/tmp/walk/c13-*.png）`[Haiku]` C12 部署後，Android 實機補走模型頁與 LINE 設定頁（只讀）
 - [x] C14 `[Haiku]` 靜態資源加內容雜湊版本號（app.css 線上快取 4 小時，WebView 吃舊版）。驗收：B6；證據：commit 04af5a4；PM 重跑 123 pass／0 fail、build 通過；/tmp/walk/c14-admin-model-390.png；Pages 已部署，線上 css／js 帶 ?v=；實機重看模型頁待做
-- [ ] C7 `[PM]` 逐項核對 C1～C6 證據，重跑 `node --test test/`、`npm run build`，主資料夾勾選
-- [ ] C8 `[PM]` `spectra analyze`、`spectra validate` 全 Clean，更新 `flow-status.md`
+- [x] C7 `[PM]` 逐項核對 C1～C6 證據，重跑 `node --test test/`、`npm run build`，主資料夾勾選（證據：123 pass／0 fail、build 通過；C10–C15 另有逐項核對；C4 部分完成留 C9）
+- [x] C8 `[PM]` `spectra analyze`、`spectra validate` 全 Clean，更新 `flow-status.md`（證據：兩個 change analyze 無問題、validate valid；mvp flow-status 2467007）
 - [ ] C9 `[等老魚]` 中午關 4 驗收，並回答兩件事：Android 測試手機的 LINE 帳號是誰（為何已能進後台，C4）、要不要提供另一個未登入帳號給 C5：只看一次整合版（見下方清單），意見記進 `acceptance-backlog.md`
 
 ## D. 中午給老魚的驗收清單（PM 備妥，不放未開工項）
