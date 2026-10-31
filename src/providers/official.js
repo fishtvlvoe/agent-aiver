@@ -49,9 +49,20 @@ export function createOpenAIProvider({ name = null, baseUrl, apiKey, model, fetc
   };
 }
 
-// 依 env 建主要與備援 provider 清單（主要：OpenAI；備援：Gemini OpenAI 相容 或 Mirasim）
+// 依 env 建主要與備援 provider 清單（有 GEMINI_API_KEY 時 Gemini 為主、OpenAI 備援；否則 OpenAI 為主；Mirasim 僅在無 Gemini 時加入）
 export function providersFromEnv(env, fetchImpl = fetch) {
   const providers = [];
+  if (env.GEMINI_API_KEY) {
+    providers.push(
+      createOpenAIProvider({
+        name: "gemini",
+        baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+        apiKey: env.GEMINI_API_KEY,
+        model: env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
+        fetchImpl,
+      }),
+    );
+  }
   if (env.OPENAI_API_KEY) {
     providers.push(
       createOpenAIProvider({
@@ -63,17 +74,7 @@ export function providersFromEnv(env, fetchImpl = fetch) {
       }),
     );
   }
-  if (env.GEMINI_API_KEY) {
-    providers.push(
-      createOpenAIProvider({
-        name: "gemini",
-        baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
-        apiKey: env.GEMINI_API_KEY,
-        model: env.GEMINI_MODEL ?? "gemini-3.5-flash-lite",
-        fetchImpl,
-      }),
-    );
-  } else if (env.MIRASIM_API_KEY && env.MIRASIM_API_BASE) {
+  if (!env.GEMINI_API_KEY && env.MIRASIM_API_KEY && env.MIRASIM_API_BASE) {
     providers.push(
       createOpenAIProvider({
         name: "mirasim",

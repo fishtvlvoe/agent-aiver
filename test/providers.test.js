@@ -67,3 +67,8 @@ test("Gemini provider 用 GEMINI_MODEL（或預設），不沿用 MODEL", async 
   assert.deepEqual(bodies.map((b) => b.model), ["gemini-3.5-flash-lite", "gemini-3.5-flash-lite"]);
   assert.ok(bodies.every((b) => b.url.startsWith("https://generativelanguage.googleapis.com/")));
 });
+
+test("有 GEMINI_API_KEY 時 gemini 排第一、openai 第二", () => {
+  const providers = providersFromEnv({ GEMINI_API_KEY: "g", OPENAI_API_KEY: "o" }, async () => jsonRes(200, OK_RESPONSE));
+  assert.deepEqual(providers.map((p) => p.name), ["gemini", "openai"]);
+});
