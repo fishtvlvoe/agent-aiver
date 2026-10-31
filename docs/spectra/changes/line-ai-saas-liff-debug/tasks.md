@@ -53,13 +53,13 @@
 
 - [x] C1 `[Haiku]` 前端（Cloudflare Pages `agent-aiver`）部署新版，線上 console／admin／app.js 都含 `PROVIDERS`。驗收：B1；證據：curl 計數＋部署時間＋截圖路徑（證據：Pages 部署 commit b6784fb；PM 實測 app.aiver.me/console、/admin 皆 200 且含 PROVIDERS 與 select；模型頁截圖因 LIFF 登入閘門未取得，改由 C6 處理）
 - [ ] C2 `[PM]` 看過新版模型頁長相，老魚說「看起來怪」的點逐項記入 `docs/sr-drafts/acceptance-backlog.md`，能改的派 Haiku 改。驗收：B1、B2
-- [ ] C3 `[Haiku]` `format.js` 單一來源（問題 5）：確認 build 由 `src/lib/format.js` 產生 `web/fmt.js`，`web/app.js` 無本地複本，補一題比對測試。證據：測試輸出、`grep fmtMoney web/app.js` 無函式定義
-- [ ] C4 `[Haiku]` 測試手機取得 userId（問題 3）：用 adb 手機開 LIFF，在登入閘門畫面讀出 userId（只看畫面、不輸入任何密碼），把「如何開通」的步驟寫成 `docs/sr-drafts/onboarding-steps.md`。**實際把該帳號設為管理員屬授予權限，不在無人值守範圍，留給老魚在 C9 決定**。驗收：B4 前半；證據：閘門截圖路徑
-- [ ] C5 `[Haiku]` 不加好友開 LIFF 的實測（問題 4）：驗收 B5，結論寫回 proposal 問題 4
+- [x] C3 `[Haiku]` `format.js` 單一來源（問題 5）：確認 build 由 `src/lib/format.js` 產生 `web/fmt.js`，`web/app.js` 無本地複本，補一題比對測試。證據：測試輸出、`grep fmtMoney web/app.js` 無函式定義 **證據：commit 2932700，test/fmt-sync.test.js，PM 重跑 117 pass / 0 fail；web/app.js 僅 re-export 自 ./fmt.js**
+- [ ] C4（部分完成：步驟文件已寫 `docs/sr-drafts/onboarding-steps.md`，commit bc07a89；userId 沒取得，因為 Android 測試手機的 LINE 帳號已經是登入狀態、直接進後台，與問題 3 前提不符。待老魚確認該帳號是誰）`[Haiku]` 測試手機取得 userId（問題 3）：用 adb 手機開 LIFF，在登入閘門畫面讀出 userId（只看畫面、不輸入任何密碼），把「如何開通」的步驟寫成 `docs/sr-drafts/onboarding-steps.md`。**實際把該帳號設為管理員屬授予權限，不在無人值守範圍，留給老魚在 C9 決定**。驗收：B4 前半；證據：閘門截圖路徑
+- [ ] C5（實測無法判斷：手機帳號已登入、未走到首次登入；已把結論寫入 proposal 問題 4。要判斷需另一個未登入且確定非好友的帳號，待老魚決定）`[Haiku]` 不加好友開 LIFF 的實測（問題 4）：驗收 B5，結論寫回 proposal 問題 4
 - [ ] C6 `[Haiku]` 關 3 走查：B6 在 Android 實機＋桌面四個寬度逐頁跑，產出截圖與問題清單。寬度掃描做成可重跑的腳本放進 repo
 - [ ] C7 `[PM]` 逐項核對 C1～C6 證據，重跑 `node --test test/`、`npm run build`，主資料夾勾選
 - [ ] C8 `[PM]` `spectra analyze`、`spectra validate` 全 Clean，更新 `flow-status.md`
-- [ ] C9 `[等老魚]` 中午關 4 驗收，並決定測試手機帳號要不要開通為管理員（C4）：只看一次整合版（見下方清單），意見記進 `acceptance-backlog.md`
+- [ ] C9 `[等老魚]` 中午關 4 驗收，並回答兩件事：Android 測試手機的 LINE 帳號是誰（為何已能進後台，C4）、要不要提供另一個未登入帳號給 C5：只看一次整合版（見下方清單），意見記進 `acceptance-backlog.md`
 
 ## D. 中午給老魚的驗收清單（PM 備妥，不放未開工項）
 
