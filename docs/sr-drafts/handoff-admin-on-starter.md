@@ -21,7 +21,7 @@
 | 項目 | 狀態 |
 |---|---|
 | 繁體中文（通用用字，設為預設） | 製作中，分支 `base-zh-tw`，待 PR＋老魚核准 |
-| LINE 登入 | 未動工；計畫從 opcosv2 `packages/auth` 移植進底座（估 15～25 檔，未驗證） |
+| LINE 登入 | 已合併（PR #5，`41ebc788`）。`packages/auth/config.ts` 設 `enableLine: true`，填 `LINE_CLIENT_ID`、`LINE_CLIENT_SECRET`；LIFF 端點 `POST /api/auth/line-liff/sign-in`（body：idToken、nonce、to）。未做真實 LINE 端到端測試 |
 | passkey | 需綁正式網域後另開 SR |
 
 ## LIFF 登入代碼評估（2026-11-01）
