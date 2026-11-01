@@ -236,10 +236,11 @@ let adminTargetSlug = null;
 
 // 管理員一鍵進入店家（impersonate）：換 session → 開店家後台
 async function enterStore(slug) {
-  const res = await api(`/api/console/tenants/${slug}/impersonate`, { method: "POST" });
-  if (!res.ok) { toast("進入失敗，請重試"); return; }
-  const { token } = await res.json();
-  sessionStorage.setItem("sess_token", token);
+  let data;
+  try {
+    data = await api(`/api/console/tenants/${slug}/impersonate`, { method: "POST" });
+  } catch { toast("進入失敗，請重試"); return; }
+  sessionStorage.setItem("sess_token", data.token);
   location.href = "/admin.html";
 }
 
