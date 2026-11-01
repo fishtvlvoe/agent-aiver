@@ -60,3 +60,10 @@
 - **既有可用**：`OPENAI_API_KEY`、`GEMINI_API_KEY`、`MIRASIM_API_KEY/MIRASIM_API_BASE`。
 - **Cloudflare token（2026-11-01 更新）**：老魚新建 `ai-full-access` token，含 Workers 指令碼/KV/D1/Pages/區域 DNS/SSL 全編輯、範圍 All zones。值存在 Development 根目錄 `.env` 與專案 `.env` 的 `CLOUDFLARE_WORKERS_API_TOKEN`（兩處已同步）。舊 `CLOUDFLARE_API_TOKEN` 權限不足已棄用（留檔）。
 - **正式網域已通**：`https://app.aiver.me` 200（Pages custom domain active，DNS CNAME app→agent-aiver.pages.dev 橘雲）。LIFF endpoint 原設定即此網域。
+
+## 2026-11-01 老魚決定：後台換共用底座
+
+- 卡點在帳號、登入、後台、多帳號綁定（C18、C19）。
+- 方向：帳號／登入／店家後台／平台中台改用共用底座 `fishtvlvoe/opcos-cf-starter`（Cloudflare 版 supastarter，多組織、成員、邀請、總管理後台）；LINE 機器人核心（webhook、reply、知識庫、則數、速率限制）維持現有 Worker 不動。
+- 前置：底座繁中 PR（通用用字）合併；底座 LINE 登入由 agent-saas-demo 任務 1.3b 從 opcosv2 移植（估 15～25 檔，未驗證）。
+- 下一步：在本專案走 /dev-flow 寫「後台換底座」SR（兩邊怎麼串：底座組織 ↔ tenants、LIFF 登入）。
