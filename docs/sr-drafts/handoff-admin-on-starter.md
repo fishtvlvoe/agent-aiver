@@ -46,3 +46,26 @@
 - 待修：`docs/sr-drafts/acceptance-backlog.md`
 - 設計：`docs/DESIGN.md`
 - 參考實作（Demo 專案改底座）：`/Users/fishtv/Development/C-客戶專案/bni/agent-saas-demo/openspec/changes/rebuild-batch1/`
+
+## 2026-11-01 補充限制與查證（老魚轉達）
+- 不部署到預覽站 `opcos-cf-starter-preview`（老魚正用它放 Demo）；要測試就另開自己的 Worker。
+- 不動 `cf-wt-demo` 資料夾；要改共用底座，從 `ours/main` 開自己的工作樹。
+- 登入網址查證（讀 `ours/main` 原始碼，未實測）：Better Auth 外掛 `packages/auth/plugins/line-liff/index.ts:170` 註冊 `POST /line-liff/sign-in`，掛在 auth basePath 下，路徑應為 `/api/auth/line-liff/sign-in`，與交接檔一致，但需實呼叫確認。
+- 不一致：交接檔寫 `enableLine: true`，但 `ours/main` 的 `packages/auth/config.ts:7` 仍是 `enableLine: false`（PR #5 標明「預設關閉」）。要用 LINE 登入須先開啟並填 `LINE_CLIENT_ID`、`LINE_CLIENT_SECRET`。
+
+## 對焦進度
+- 第 1 題（組織與 tenants 對應）：已定，一店一組織，slug 當組織代號（見 acceptance-backlog.md）。
+- 第 2 題（LIFF 登入）：已定，自動登入。
+- 第 3 題（網址）：已定，先用底座自己的 Worker 網址，穩了再綁 app.aiver.me/admin。
+- 第 4 題（舊頁面）：已定，登入、成員用底座，其餘五頁重做搬過去，舊登入頁淘汰。
+- 第 5 題（中台）：已定，先用底座總管理，不夠再補。五題對焦完成，下一步寫「後台換底座」SR。
+
+## 底座修正已併回 main（2026-11-02）
+
+- 底座 PR #6 已合併，`main` 合併點 `d5096ce0`。內容：LINE 網頁登入 scope 加 `email`，有綁信箱者存真實 Email（`emailVerified` 一律 false），沒綁者用 `line-user-<sub>@line.invalid`。
+- `trustedProviders` 不含 `line`：LINE Email 未驗證，撞號時不自動連結既有帳號（防接管）。
+- 側欄長 Email 單行截斷；只有一顆社群按鈕時佔滿整列。
+- LINE 頻道 Email 權限需在 LINE Developers 後台先申請（Demo 頻道已通過）。
+- Cloudflare 帳號已升 Workers Paid（CPU 30 秒），預覽站 Error 1102 已解。
+- 不要部署到 `opcos-cf-starter-preview`（Demo 在用），不要動 `cf-wt-demo`。
+- LIFF 端點 `POST /api/auth/line-liff/sign-in` 仍未做真實端到端驗證。
