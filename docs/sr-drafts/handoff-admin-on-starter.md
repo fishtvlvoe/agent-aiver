@@ -24,6 +24,12 @@
 | LINE 登入 | 未動工；計畫從 opcosv2 `packages/auth` 移植進底座（估 15～25 檔，未驗證） |
 | passkey | 需綁正式網域後另開 SR |
 
+## LIFF 登入代碼評估（2026-11-01）
+
+- 本專案 `src/api/auth.js` 是自建 session（KV），不是 Better Auth，**後端不直接搬**進底座。
+- 底座 LINE/LIFF 登入改以 opcosv2 `packages/auth/plugins/line-liff`（Better Auth 外掛、有測試）移植，Prisma 換 Drizzle；驗證方式與本專案相同（POST `oauth2/v2.1/verify`）。
+- 本專案可沿用：前端 `web/app.js` 的 `loginWithLiff` 流程（換呼叫端點即可）、「沒綁定回 403」改為「LINE 帳號屬於哪個組織」。
+
 ## 新對話第一步
 
 走 `/dev-flow`，寫「後台換底座」SR。需先對焦的題目（一次問一題）：
