@@ -22,16 +22,16 @@ function makeFakeDb({ usageCount = 0 } = {}) {
         bind(...args) {
           return {
             async first() {
-              if (sql.includes("FROM usage_counters")) return usageCount > 0 ? { count: usageCount } : null;
+              if (sql.includes("FROM bot_usage_counter")) return usageCount > 0 ? { count: usageCount } : null;
               return null;
             },
             async all() {
               return { results: [] };
             },
             async run() {
-              if (sql.includes("INSERT INTO usage_counters")) rows.usage_counters.push(args);
-              if (sql.includes("audit_events")) rows.audit_events.push(args);
-              if (sql.includes("conversations")) rows.conversations.push(args);
+              if (sql.includes("INSERT INTO bot_usage_counter")) rows.usage_counters.push(args);
+              if (sql.includes("bot_audit_event")) rows.audit_events.push(args);
+              if (sql.includes("bot_conversation")) rows.conversations.push(args);
             },
           };
         },

@@ -72,8 +72,8 @@ test("整合：同一 user 60 秒內第 4 次被限速", async () => {
             async first() { return null; },
             async all() { return { results: [] }; },
             async run() {
-              if (sql.includes("audit_events")) rows.audit_events.push(args);
-              if (sql.includes("conversations")) rows.conversations.push(args);
+              if (sql.includes("bot_audit_event")) rows.audit_events.push(args);
+              if (sql.includes("bot_conversation")) rows.conversations.push(args);
             },
           };
         },

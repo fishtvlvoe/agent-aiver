@@ -5,7 +5,7 @@ import { signLineBody } from "../src/lib/line-signature.js";
 
 const SECRET = "test-channel-secret";
 
-// 假 D1：只支援本測試用到的 tenants 查詢與 audit_events 寫入
+// 假 D1：只支援本測試用到的 organization 查詢與 bot_audit_event、bot_conversation 寫入
 function makeFakeDb({ tenant }) {
   const inserts = [];
   return {
@@ -15,7 +15,7 @@ function makeFakeDb({ tenant }) {
         bind(...args) {
           return {
             async first() {
-              if (sql.includes("FROM tenants") && args[0] === tenant.slug) return tenant;
+              if (sql.includes("FROM organization") && args[0] === tenant.slug) return tenant;
               return null;
             },
             async run() {
@@ -57,8 +57,8 @@ test("webhook：正確簽名回 200，事件進入回覆管線（寫 conversatio
     assert.equal(json.ok, true);
     assert.equal(json.handled, 1);
     // 回覆管線寫了一筆 conversations（無 provider → missed）
-    assert.ok(db.inserts.some((i) => i.sql.includes("conversations")));
-    assert.ok(db.inserts.some((i) => i.sql.includes("audit_events"))); // all_providers_failed
+    assert.ok(db.inserts.some((i) => i.sql.includes("bot_conversation")));
+    assert.ok(db.inserts.some((i) => i.sql.includes("bot_audit_event"))); // all_providers_failed
   } finally {
     globalThis.fetch = realFetch;
   }

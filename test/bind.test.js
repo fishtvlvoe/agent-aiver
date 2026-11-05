@@ -19,7 +19,7 @@ function makeFakeDb() {
         bind(...args) {
           return {
             async first() {
-              if (sql.includes("FROM tenants")) return tenantRow;
+              if (sql.includes("FROM tenants") || sql.includes("FROM organization")) return tenantRow;
               return null;
             },
             async run() {

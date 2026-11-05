@@ -33,7 +33,7 @@ function makeFakeDb() {
         bind(...args) {
           return {
             async first() {
-              if (sql.includes("FROM tenants WHERE slug")) return tenants.find((t) => t.slug === args[0]) ?? null;
+              if (sql.includes("FROM tenants WHERE slug") || sql.includes("FROM organization")) return tenants.find((t) => t.slug === args[0]) ?? null;
               if (sql.includes("COUNT(*) AS c FROM tenants")) return { c: tenants.length };
               if (sql.includes("SUM(count)")) return { s: 1234 };
               if (sql.includes("status = 'handoff'")) return { c: 5 };

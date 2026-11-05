@@ -32,15 +32,15 @@ function makeFakeDb() {
         bind(...args) {
           return {
             async first() {
-              if (sql.includes("FROM tenants")) {
+              if (sql.includes("FROM tenants") || sql.includes("FROM organization")) {
                 return Object.values(tenants).find((t) => t.slug === args[0]) ?? null;
               }
-              if (sql.includes("FROM usage_counters")) return { count: 10 };
+              if (sql.includes("FROM usage_counters") || sql.includes("FROM bot_usage_counter")) return { count: 10 };
               return null;
             },
             async all() {
-              if (sql.includes("FROM faqs")) return { results: [{ question: "Q", answer: "A" }] };
-              if (sql.includes("FROM conversations")) return { results: [] };
+              if (sql.includes("FROM faqs") || sql.includes("FROM bot_faq")) return { results: [{ question: "Q", answer: "A" }] };
+              if (sql.includes("FROM conversations") || sql.includes("FROM bot_conversation")) return { results: [] };
               return { results: [] };
             },
           };

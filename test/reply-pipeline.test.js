@@ -12,7 +12,7 @@ const EVENT = {
   message: { type: "text", text: "運費多少" },
 };
 
-// 假 D1：支援 tenants/faqs 查詢與寫入追蹤
+// 假 D1：支援 organization/bot_faq 查詢與寫入追蹤
 function makeFakeDb() {
   const rows = { audit_events: [], conversations: [] };
   return {
@@ -25,12 +25,12 @@ function makeFakeDb() {
               return null;
             },
             async all() {
-              if (sql.includes("FROM faqs")) return { results: FAQS };
+              if (sql.includes("FROM bot_faq")) return { results: FAQS };
               return { results: [] };
             },
             async run() {
-              if (sql.includes("audit_events")) rows.audit_events.push(args);
-              if (sql.includes("conversations")) rows.conversations.push(args);
+              if (sql.includes("bot_audit_event")) rows.audit_events.push(args);
+              if (sql.includes("bot_conversation")) rows.conversations.push(args);
             },
           };
         },

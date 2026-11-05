@@ -16,7 +16,7 @@ test("8.4 隔離：prompt 只含本戶 FAQ", async () => {
             },
             async all() {
               // 只回 t-A 的 FAQ；假設庫中另有 t-B 的「B 店機密批發價」
-              if (sql.includes("FROM faqs")) {
+              if (sql.includes("FROM bot_faq")) {
                 assert.equal(args[0], "t-A"); // 查詢條件必為本戶 tenant_id
                 return { results: [{ question: "運費？", answer: "滿 599 免運" }] };
               }
