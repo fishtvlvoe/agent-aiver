@@ -56,3 +56,6 @@
 
 ## 核心接法(Q165)
 走法 A:核心留 `line-ai-saas` Worker,只換資料來源到底座 D1。任務 5 拆為:5a 補 `bot_audit_event` 表遷移;5b 核心 SQL 改讀新表(webhook.js 查店家改 JOIN organization+bot_store;reply.js 的 audit/conversations/usage/faqs 換表名與欄位;tenant.id = organizationId);5c `bot.getWebhookUrl` 改讀 BOT_WEBHOOK_BASE_URL;5d 核心 29 個測試檔全綠。追加:Channel secret 以首則訊息簽章驗證補確認。
+
+## 每月上限可設定(Q166)
+bot_store 加 monthlyLimit(空值=平台預設 5000);核心月上限判斷與用量頁都讀它;設定介面放中台頁。
