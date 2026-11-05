@@ -59,3 +59,10 @@
 
 ## 每月上限可設定(Q166)
 bot_store 加 monthlyLimit(空值=平台預設 5000);核心月上限判斷與用量頁都讀它;設定介面放中台頁。
+
+## 進度補記(2026-11-06)
+- 任務 2「組織建立自動建店家」:底座無 org-created 掛點;bindLine/模型設定/上限三個寫入都是 upsert,第一次儲存即建立,不另加掛點(避免動底座登入核心)。
+- 任務 5 追加:Channel secret 以首則 webhook 簽章驗證確認(bindLine 只驗 access token)。
+- 底座本機預覽須用 opennextjs-cloudflare preview + 本機 D1,next dev 不行。
+- e2e 第一輪:7 頁×4 寬度無整頁溢出,表格皆 overflow-x-auto;互動走查進行中。
+- 待問老魚:一般成員可否看對話/用量頁(目前僅管理者,成員見 404)。
