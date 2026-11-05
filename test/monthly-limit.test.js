@@ -81,3 +81,34 @@ test("6.2：當月 5001 次 → 同樣擋下", async () => {
   assert.ok(!calls.some((c) => c.url.includes("chat/completions")));
   assert.equal(db.rows.audit_events.filter((a) => a[2] === "monthly_limit").length, 1);
 });
+
+test("店家自訂上限 3：當月 2 次 → 仍呼叫模型", async () => {
+  const db = makeFakeDb({ usageCount: 2 });
+  const calls = [];
+  await handleLineEvents(envBase(db), { ...TENANT, monthly_limit: 3 }, [EVENT], { fetchImpl: makeMockFetch(calls) });
+  assert.ok(calls.some((c) => c.url.includes("chat/completions")), "2 < 3 應呼叫模型");
+  assert.equal(db.rows.audit_events.filter((a) => a[2] === "monthly_limit").length, 0);
+});
+
+test("店家自訂上限 3：當月 3 次 → 到達即停止呼叫模型", async () => {
+  const db = makeFakeDb({ usageCount: 3 });
+  const calls = [];
+  await handleLineEvents(envBase(db), { ...TENANT, monthly_limit: 3 }, [EVENT], { fetchImpl: makeMockFetch(calls) });
+  assert.ok(!calls.some((c) => c.url.includes("chat/completions")), "3 >= 3 不應呼叫模型");
+  const lineCall = calls.find((c) => c.url.includes("api.line.me"));
+  assert.equal(lineCall.body.messages[0].text, "店家將盡快親自回覆您");
+  assert.equal(db.rows.audit_events.filter((a) => a[2] === "monthly_limit").length, 1);
+  assert.equal(db.rows.usage_counters.length, 0);
+});
+
+test("店家上限為空值（null）→ 用平台預設 5000：4999 仍呼叫、5000 擋下", async () => {
+  const calls4999 = [];
+  const db4999 = makeFakeDb({ usageCount: 4999 });
+  await handleLineEvents(envBase(db4999), { ...TENANT, monthly_limit: null }, [EVENT], { fetchImpl: makeMockFetch(calls4999) });
+  assert.ok(calls4999.some((c) => c.url.includes("chat/completions")), "4999 < 5000 應呼叫模型");
+
+  const calls5000 = [];
+  const db5000 = makeFakeDb({ usageCount: 5000 });
+  await handleLineEvents(envBase(db5000), { ...TENANT, monthly_limit: null }, [EVENT], { fetchImpl: makeMockFetch(calls5000) });
+  assert.ok(!calls5000.some((c) => c.url.includes("chat/completions")), "5000 應擋下");
+});
