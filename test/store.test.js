@@ -13,9 +13,14 @@ import {
   incrementUsage,
 } from "../src/lib/store.js";
 
-// 遷移 SQL 副本（來源：cf-wt-line-admin/packages/database/drizzle/migrations，0000/0002/0003）
+// 遷移 SQL 副本（來源：cf-wt-line-admin/packages/database/drizzle/migrations，0000/0002/0003/0004）
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MIGRATIONS = ["0000_clear_red_shift.sql", "0002_keen_hardball.sql", "0003_conscious_polaris.sql"];
+const MIGRATIONS = [
+  "0000_clear_red_shift.sql",
+  "0002_keen_hardball.sql",
+  "0003_conscious_polaris.sql",
+  "0004_bot_store_monthly_limit.sql",
+];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
 const plain = (row) => ({ ...row });
@@ -84,7 +89,17 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     model_name: "gpt-a",
     model_key_enc: "enc-key-a",
     model_provider: "openai",
+    monthly_limit: null,
   });
+});
+
+test("getTenantBySlug：monthlyLimit 有設定時回傳店家自訂值（monthly_limit）", async () => {
+  const db = freshDb();
+  db.exec("UPDATE bot_store SET monthlyLimit = 3 WHERE organizationId = 'org-a'");
+  const env = { DB: makeD1(db) };
+  const a = await getTenantBySlug(env, "store-a");
+  assert.equal(a.monthly_limit, 3);
+  assert.equal((await getTenantBySlug(env, "store-b")).monthly_limit, null);
 });
 
 test("getTenantBySlug：未知 slug → null；已建 organization 但無 bot_store 列 → null（JOIN 語意）", async () => {

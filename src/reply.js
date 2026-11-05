@@ -95,10 +95,10 @@ export async function handleLineEvents(env, tenant, events, { fetchImpl = fetch,
       }
     }
 
-    // 6.2 月上限煞車：當月 >= 5000 次不再呼叫模型
+    // 6.2 月上限煞車：當月 >= 店家上限（空值用平台預設 5000）次不再呼叫模型
     const month = monthKeyTW(new Date(now));
     const usageCount = await getUsageCount(env, tenant, month);
-    if (usageCount >= MONTHLY_LIMIT) {
+    if (usageCount >= (tenant.monthly_limit ?? MONTHLY_LIMIT)) {
       await safeReply(env, tenant, event, MONTHLY_LIMITED_REPLY, fetchImpl);
       await writeAudit(env, tenant, "monthly_limit", { month, count: usageCount });
       await writeConversation(env, tenant, event, userText, MONTHLY_LIMITED_REPLY, "rate_limited");
