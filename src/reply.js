@@ -6,6 +6,7 @@ import { checkRateLimit } from "./lib/ratelimit.js";
 import { monthKeyTW, MONTHLY_LIMIT } from "./lib/month.js";
 import { unwrapSecret, resolveMasterPassword } from "./lib/crypto.js";
 import { resolveProviderBaseUrl } from "./lib/providers-catalog.js";
+import { writeAudit, writeConversation, getUsageCount, getFaqs, incrementUsage } from "./lib/store.js";
 
 export const HANDOFF_REPLY = "已幫您轉達，真人會盡快回覆";
 export const RATE_LIMITED_REPLY = "請稍等，我們盡快回覆";
@@ -27,22 +28,6 @@ export async function replyToLine(env, tenant, replyToken, text, fetchImpl = fet
   });
   if (!res.ok) throw new Error(`LINE reply http ${res.status}`);
   return res;
-}
-
-async function writeAudit(env, tenant, event, detail) {
-  await env.DB.prepare(
-    "INSERT INTO audit_events (id, tenant_id, event, detail, created_at) VALUES (?, ?, ?, ?, ?)",
-  )
-    .bind(crypto.randomUUID(), tenant.id, event, JSON.stringify(detail ?? {}), new Date().toISOString())
-    .run();
-}
-
-async function writeConversation(env, tenant, event, userText, aiText, status) {
-  await env.DB.prepare(
-    "INSERT INTO conversations (id, tenant_id, user_id, user_text, ai_text, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  )
-    .bind(crypto.randomUUID(), tenant.id, event.source?.userId ?? null, userText, aiText, status, new Date().toISOString())
-    .run();
 }
 
 // LINE 回覆失敗（token 失效、replyToken 過期等）不阻斷整個 webhook
@@ -112,17 +97,15 @@ export async function handleLineEvents(env, tenant, events, { fetchImpl = fetch,
 
     // 6.2 月上限煞車：當月 >= 5000 次不再呼叫模型
     const month = monthKeyTW(new Date(now));
-    const usage = await env.DB.prepare("SELECT count FROM usage_counters WHERE tenant_id = ? AND month = ?")
-      .bind(tenant.id, month)
-      .first();
-    if ((usage?.count ?? 0) >= MONTHLY_LIMIT) {
+    const usageCount = await getUsageCount(env, tenant, month);
+    if (usageCount >= MONTHLY_LIMIT) {
       await safeReply(env, tenant, event, MONTHLY_LIMITED_REPLY, fetchImpl);
-      await writeAudit(env, tenant, "monthly_limit", { month, count: usage.count });
+      await writeAudit(env, tenant, "monthly_limit", { month, count: usageCount });
       await writeConversation(env, tenant, event, userText, MONTHLY_LIMITED_REPLY, "rate_limited");
       continue;
     }
 
-    const faqs = (await env.DB.prepare("SELECT question, answer FROM faqs WHERE tenant_id = ?").bind(tenant.id).all()).results ?? [];
+    const faqs = await getFaqs(env, tenant);
     const prompt = buildPrompt({ tenant, faqs, history, userText });
     const result = await chatWithFailover(await resolveProviders(env, tenant, fetchImpl), prompt);
 
@@ -130,11 +113,7 @@ export async function handleLineEvents(env, tenant, events, { fetchImpl = fetch,
       await writeAudit(env, tenant, "all_providers_failed", { userText });
     } else {
       // 模型真的回覆成功才計費 +1
-      await env.DB.prepare(
-        "INSERT INTO usage_counters (tenant_id, month, count) VALUES (?, ?, 1) ON CONFLICT(tenant_id, month) DO UPDATE SET count = count + 1",
-      )
-        .bind(tenant.id, month)
-        .run();
+      await incrementUsage(env, tenant, month);
     }
 
     const status = classifyOutcome(result.text, userText);

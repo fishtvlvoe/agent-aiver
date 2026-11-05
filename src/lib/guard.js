@@ -1,4 +1,5 @@
 import { getSession } from "./session.js";
+import { getTenantBySlug } from "./store.js";
 
 export function getBearerToken(request) {
   const h = request.headers.get("authorization") ?? "";
@@ -18,7 +19,7 @@ export async function requireStore(env, request, slug) {
   const { session, response } = await requireSession(env, request);
   if (response) return { response };
   if (session.role === "admin") return { session };
-  const tenant = await env.DB.prepare("SELECT id FROM tenants WHERE slug = ?").bind(slug).first();
+  const tenant = await getTenantBySlug(env, slug);
   if (!tenant || tenant.id !== session.tenantId) {
     return { response: Response.json({ error: "forbidden" }, { status: 403 }) };
   }

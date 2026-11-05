@@ -1,6 +1,7 @@
 import { verifyLineSignature } from "./lib/line-signature.js";
 import { handleLineEvents } from "./reply.js";
 import { unwrapSecret, resolveMasterPassword } from "./lib/crypto.js";
+import { getTenantBySlug } from "./lib/store.js";
 
 // 解析 tenant 的 LINE secret：D1 wrapped(enc) 優先，其次 per-tenant env，fallback 全域 LINE_CHANNEL_SECRET
 export async function resolveTenantSecret(env, tenant) {
@@ -13,7 +14,7 @@ export async function resolveTenantSecret(env, tenant) {
 
 // POST /webhook/:tenantSlug —— LINE webhook 入口
 export async function handleWebhook(request, env, slug) {
-  const tenant = await env.DB.prepare("SELECT * FROM tenants WHERE slug = ?").bind(slug).first();
+  const tenant = await getTenantBySlug(env, slug);
   if (!tenant) return new Response("tenant not found", { status: 404 });
   // 9.4 中台停用後 webhook 拒收
   if (tenant.status === "disabled") return new Response("tenant disabled", { status: 403 });
