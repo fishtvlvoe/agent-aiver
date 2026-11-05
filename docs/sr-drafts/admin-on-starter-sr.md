@@ -53,3 +53,6 @@
 
 ## 資料庫接法(Q164)
 機器人資料搬進底座 D1,以組織 id 關聯(取代 tenants.id)。任務 2 = 遷移腳本(新表 + 資料搬移,不直接改結構);任務 5 = 核心讀新位置。注意:機器人 Worker 與底座 Worker 是兩個,Worker 必須綁到底座 D1(綁定設定屬新增資源/部署,動手前須老魚批准)。
+
+## 核心接法(Q165)
+走法 A:核心留 `line-ai-saas` Worker,只換資料來源到底座 D1。任務 5 拆為:5a 補 `bot_audit_event` 表遷移;5b 核心 SQL 改讀新表(webhook.js 查店家改 JOIN organization+bot_store;reply.js 的 audit/conversations/usage/faqs 換表名與欄位;tenant.id = organizationId);5c `bot.getWebhookUrl` 改讀 BOT_WEBHOOK_BASE_URL;5d 核心 29 個測試檔全綠。追加:Channel secret 以首則訊息簽章驗證補確認。
