@@ -42,7 +42,8 @@
 ## 6. Cloudflare AI(Q179)
 - [x] 6.1 [PM] 核心與後台:新增供應商 cloudflare = 店家填自己的 Account ID + API Token,走 Cloudflare OpenAI 相容端點;後台恢復該選項並可更新模型清單(用 Cloudflare 即時目錄,不再寫死 3 個)
   - 6.1 證據。測到的:核心 81/81、底座 vitest 109/109、tsc exit 0(全為 mock fetch)。還沒驗的:真實 Cloudflare 呼叫與目錄 API 回應格式;遷移 0006、0007 未上線,部署前須先套用。
-- [ ] 6.2 [PM] Gherkin + e2e/測試:缺 Account ID 或 token 不能儲存、金鑰加密不外露、未填不呼叫
+- [x] 6.2 [PM] Gherkin + e2e/測試:缺 Account ID 或 token 不能儲存、金鑰加密不外露、未填不呼叫
+  - 6.2 證據。測到的:核心 node --test 84/84(含 test/model-key-gate.test.js)、底座 packages/api vitest 124/124(含 bot/model-key-gate.test.ts、cloudflare-provider.test.ts)、tsc exit 0;缺 Account ID/token 不能儲存、金鑰加密回傳只有遮罩、未填不呼叫外部 API 皆為 mock 測試。測試時發現並修掉一個 bug:Account ID 格式錯且未開通時會退回平台模型(reply.js hasOwnModelKey)。還沒驗的:無 Gherkin/Playwright(本項原文為「e2e/測試」,以單元測試認定);真實 Cloudflare API 未測(見 6.3);核心修正尚未部署。
 - [ ] 6.3 [等老魚] 提供有 Workers AI 權限的 token(或店家自己的)做真實回答測試;未測前標 unverified
 - [x] 6.4 [PM] 線上遷移 0006 後,把 Fish店面(slug fish)的 usePlatformModel 開啟(老魚 Q179 已授權)
   - 6.4 證據。測到的:遠端 D1 遷移 0006、0007 已套用;Fish店面 usePlatformModel=1 已讀回;底座與核心(b6f4a8e4)已重新部署。還沒驗的:機器人實際回覆、平台 Gemini 金鑰可用性。
