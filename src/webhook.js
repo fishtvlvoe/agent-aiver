@@ -1,7 +1,7 @@
 import { verifyLineSignature } from "./lib/line-signature.js";
 import { handleLineEvents } from "./reply.js";
 import { unwrapSecret, resolveMasterPassword } from "./lib/crypto.js";
-import { getTenantBySlug } from "./lib/store.js";
+import { getTenantBySlug, markSecretVerified } from "./lib/store.js";
 
 // 解析 tenant 的 LINE secret：D1 wrapped(enc) 優先，其次 per-tenant env，fallback 全域 LINE_CHANNEL_SECRET
 export async function resolveTenantSecret(env, tenant) {
@@ -27,6 +27,8 @@ export async function handleWebhook(request, env, slug) {
     // 401：零副作用，不寫任何資料
     return new Response("invalid signature", { status: 401 });
   }
+
+  if (!tenant.line_secret_verified_at) await markSecretVerified(env, tenant);
 
   const events = JSON.parse(body).events ?? [];
   const result = await handleLineEvents(env, tenant, events);

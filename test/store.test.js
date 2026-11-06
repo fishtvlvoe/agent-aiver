@@ -11,6 +11,7 @@ import {
   getUsageCount,
   getFaqs,
   incrementUsage,
+  markSecretVerified,
 } from "../src/lib/store.js";
 
 // 遷移 SQL 副本（來源：cf-wt-line-admin/packages/database/drizzle/migrations，0000/0002/0003/0004）
@@ -20,6 +21,7 @@ const MIGRATIONS = [
   "0002_keen_hardball.sql",
   "0003_conscious_polaris.sql",
   "0004_bot_store_monthly_limit.sql",
+  "0005_bot_store_secret_verified.sql",
 ];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
@@ -90,6 +92,7 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     model_key_enc: "enc-key-a",
     model_provider: "openai",
     monthly_limit: null,
+    line_secret_verified_at: null,
   });
 });
 
@@ -178,4 +181,18 @@ test("getFaqs：只回本店 FAQ（question/answer），不混入他店", async 
   assert.deepEqual(await getFaqs(env, b), [{ question: "批發價？", answer: "B 店機密批發價" }]);
   const c = { id: "org-c" };
   assert.deepEqual(await getFaqs(env, c), []);
+});
+
+test("markSecretVerified：只寫自己那店、已有值不覆蓋", async () => {
+  const env = { DB: makeD1(freshDb()) };
+  const a = await getTenantBySlug(env, "store-a");
+  assert.equal(a.line_secret_verified_at, null);
+  await markSecretVerified(env, a);
+  const a1 = await getTenantBySlug(env, "store-a");
+  assert.ok(a1.line_secret_verified_at > 0);
+  const b = await getTenantBySlug(env, "store-b");
+  assert.equal(b.line_secret_verified_at, null, "B 店不受影響");
+  await new Promise((r) => setTimeout(r, 1100));
+  await markSecretVerified(env, a);
+  assert.equal((await getTenantBySlug(env, "store-a")).line_secret_verified_at, a1.line_secret_verified_at);
 });

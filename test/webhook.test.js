@@ -64,6 +64,26 @@ test("webhook：正確簽名回 200，事件進入回覆管線（寫 conversatio
   }
 });
 
+test("webhook：首次簽章成功寫入驗證時間，已有值不再寫", async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ status: 200, ok: true, json: async () => ({}) });
+  try {
+    const sig = await signLineBody(SECRET, PAYLOAD);
+    const env1 = { DB: makeFakeDb({ tenant: TENANT }), LINE_CHANNEL_SECRET: SECRET, LINE_CHANNEL_ACCESS_TOKEN: "t" };
+    await handleWebhook(makeRequest(PAYLOAD, sig), env1, "demo");
+    assert.ok(env1.DB.inserts.some((i) => i.sql.includes("lineSecretVerifiedAt")));
+    const env2 = {
+      DB: makeFakeDb({ tenant: { ...TENANT, line_secret_verified_at: 1 } }),
+      LINE_CHANNEL_SECRET: SECRET,
+      LINE_CHANNEL_ACCESS_TOKEN: "t",
+    };
+    await handleWebhook(makeRequest(PAYLOAD, sig), env2, "demo");
+    assert.ok(!env2.DB.inserts.some((i) => i.sql.includes("lineSecretVerifiedAt")));
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test("webhook：錯誤簽名回 401 且零副作用", async () => {
   const db = makeFakeDb({ tenant: TENANT });
   const env = { DB: db, LINE_CHANNEL_SECRET: SECRET };
