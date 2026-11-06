@@ -53,4 +53,5 @@
 - [x] 7.3 [PM] 隱藏 supastarter 標示(已完成 commit 46be5ecc,待部署)
 - [x] 7.4 [PM] Gherkin + Playwright e2e:新使用者登入→自動進自己的店;一般成員看不到組織相關字樣;管理員看得到切換器;全綠才勾
   - 7.1–7.4 證據。測到的:packages/api vitest 120/120、tsc exit 0、本機 e2e 全套 10 個(既有 7 + 新 3)通過(S3 首輪因登入限流 429 失敗,重啟預覽後單跑通過);commit 見底座 worktree 最新。還沒驗的:真實 LINE 登入新使用者自動建店(本機以寫入帳號模擬)、並發去重跨 worker、線上尚未部署。
-- [ ] 7.5 [PM] 部署底座並以手機實機(adb)回測登入後首頁無溢出
+- [x] 7.5 [PM] 部署底座並以手機實機(adb)回測登入後首頁無溢出
+  - 7.5 證據。測到的:底座已部署(版本 dd96672c),線上 /login 無 supastarter 標示;Redmi Note 8T 寬 392 登入後頁面 /fish-4ox7t scrollWidth=392、溢出元素 0(截圖 ~/Downloads/mobile-check/home-after-deploy.png);「Fish」帳號登入後自動進入自己的店(slug fish-4ox7t)。還沒驗的:店內首頁仍顯示英文範例「Place your content here...」與假儀表板(New clients/Revenue/Churn),屬店內首頁內容,未在 7.2 範圍處理;選單內是否已無「建立新的組織」未用手機點開確認。
