@@ -48,7 +48,7 @@ function hasModelAccess(tenant) {
 // Cloudflare 需要 Account ID 與 API Token 兩者齊全，缺一視為未設定
 function hasOwnModelKey(tenant) {
   if (tenant.model_mode !== "custom" || !tenant.model_key_enc) return false;
-  return tenant.model_provider !== "cloudflare" || !!tenant.model_account_id;
+  return tenant.model_provider !== "cloudflare" || !!resolveCloudflareBaseUrl(tenant.model_account_id);
 }
 
 // 9.3/問題 11/13 模型供應商解析順序：tenant custom > 平台多組 failover 鍊 > env 預設
