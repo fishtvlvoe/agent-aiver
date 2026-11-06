@@ -15,6 +15,7 @@ export async function getTenantBySlug(env, slug) {
             s.monthlyLimit AS monthly_limit, s.lineSecretVerifiedAt AS line_secret_verified_at,
             s.usePlatformModel AS use_platform_model,
             s.cfRefreshTokenEnc AS cf_refresh_token_enc, s.cfAccessExpiresAt AS cf_access_expires_at,
+            s.persona AS persona,
             s.cfOauthVersion AS cf_oauth_version, s.cfRefreshingUntil AS cf_refreshing_until,
             s.cfOauthStatus AS cf_oauth_status
      FROM organization o JOIN bot_store s ON s.organizationId = o.id

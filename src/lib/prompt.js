@@ -18,7 +18,9 @@ export function estimateTokens(text) {
 }
 
 export function buildPrompt({ tenant, faqs, history, userText, maxTokens = DEFAULT_MAX_TOKENS }) {
-  const storeCard = `店家名稱：${tenant.name ?? tenant.slug}`;
+  const persona = (tenant.persona ?? "").trim();
+  const storeCard =
+    `店家名稱：${tenant.name ?? tenant.slug}` + (persona ? `\n店家指定的說話風格（在不違反鐵則下遵守）：${persona}` : "");
   const faqText =
     faqs.length === 0
       ? "（知識庫目前無資料）"

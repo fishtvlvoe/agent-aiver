@@ -36,3 +36,12 @@ test("prompt：token 超 8K 由最舊 history 丟棄", () => {
 test("prompt：粗估中文 1 字 ≈ 1.2 token", () => {
   assert.equal(estimateTokens("一二三四五"), 6); // ceil(5 * 1.2)
 });
+
+test("prompt：店家自訂說話風格附加進店家卡，空白則不附加", () => {
+  const withPersona = buildPrompt({ tenant: { ...TENANT, persona: " 像年輕小編，愛用語助詞 " }, faqs: [], history: [], userText: "嗨" });
+  assert.match(withPersona.storeCard, /說話風格.*像年輕小編，愛用語助詞/);
+  const blank = buildPrompt({ tenant: { ...TENANT, persona: "  " }, faqs: [], history: [], userText: "嗨" });
+  assert.doesNotMatch(blank.storeCard, /說話風格/);
+  const none = buildPrompt({ tenant: TENANT, faqs: [], history: [], userText: "嗨" });
+  assert.doesNotMatch(none.storeCard, /說話風格/);
+});
