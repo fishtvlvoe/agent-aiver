@@ -97,6 +97,7 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     model_provider: "openai",
     model_account_id: null,
     monthly_limit: null,
+    persona: null,
     line_secret_verified_at: null,
     use_platform_model: 0,
     cf_refresh_token_enc: null,
