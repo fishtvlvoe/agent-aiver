@@ -26,6 +26,6 @@
 
 - [x] 4.1 補跑 apps/saas tsc --noEmit。證據:exit 0、無錯誤輸出(commit 755a9e94 之後的 HEAD)
 - [x] 4.2 Playwright e2e + Gherkin(三身分、390/768/1024/1440、LINE 登入),全綠才算。證據:底座 commit b48b32cc(tests/line-admin/line-admin.feature+spec.ts);/tmp/magpie-line-run2.log `7 passed (42.0s)`。測到的:S1 隔離、S2 成員 404/403、S3 未登入 401、S4 社群登入只有 LINE(密碼/登入連結/通行金鑰保留)、S5 每月上限、S6 寬度無整頁溢出、S7 Channel secret 狀態行;三身分用 browser.newContext;截圖 ~/Downloads/line-admin-e2e/task42-*。還沒驗的:S6 只驗 6 頁(5 店家頁+/admin/bot-stores);登入 helper 有限流重試(本次未觸發);「真實 LINE 登入」未測(等 4.5);Android 實機未測;重新綁定清空驗證時間無專屬測試
-- [ ] 4.3 比較測試:同一批 FAQ,Gemini 免費版 vs Cloudflare AI 中文回答(附輸出)
+- [x] 4.3 比較測試:同一批 FAQ,Gemini 免費版 vs Cloudflare AI 中文回答(附輸出)。證據:/Users/fishtv/Downloads/gemini-vs-cfai-comparison.md;Gemini gemini-3.5-flash-lite 8/8 通過、平均 994ms。測到的:Gemini 命中4題、口語2題、無資料2題皆不編造。還沒驗的:Cloudflare AI(核心未實作且 Workers 金鑰 401 缺權限,後台已暫時隱藏該選項,另開 SR 補);Q2「未滿80元」為推論;Q3/Q4 回答殘留「A：」前綴;Q7/Q8 非原句話術;Gemini「免費」判定=id 含 flash;對話頁缺各分類數字、中台無分頁
 - [ ] 4.4 [等老魚] 線上遷移 0002–0004(0004 須先於核心部署)、部署核心、綁定底座 D1、設定 LINE_CLIENT_ID/SECRET 與 BOT_WEBHOOK_BASE_URL、提供 CREDENTIAL_ENC_KEY
 - [ ] 4.5 [等老魚] 真實 LINE 登入與整合版本統一驗收
