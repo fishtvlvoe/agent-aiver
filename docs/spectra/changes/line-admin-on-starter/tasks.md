@@ -46,3 +46,10 @@
 - [ ] 6.3 [等老魚] 提供有 Workers AI 權限的 token(或店家自己的)做真實回答測試;未測前標 unverified
 - [x] 6.4 [PM] 線上遷移 0006 後,把 Fish店面(slug fish)的 usePlatformModel 開啟(老魚 Q179 已授權)
   - 6.4 證據。測到的:遠端 D1 遷移 0006、0007 已套用;Fish店面 usePlatformModel=1 已讀回;底座與核心(b6f4a8e4)已重新部署。還沒驗的:機器人實際回覆、平台 Gemini 金鑰可用性。
+
+## 7. 店家入口(Q182,驗收卡 agent-saas-demo/docs/acceptance/store-entry 已於 2026-11-06 通過)
+- [ ] 7.1 [PM] 一般店家首次登入無店時,伺服器端自動建立一家店(名稱=使用者名稱,slug 不重複)並導向 /{slug};不再導向 /new-organization
+- [ ] 7.2 [PM] 一般店家看不到:個人帳號、您的組織、建立新的組織、組織切換器、英文範例字;只有平台管理員(role=admin)看得到組織切換與平台管理
+- [ ] 7.3 [PM] 隱藏 supastarter 標示(已完成 commit 46be5ecc,待部署)
+- [ ] 7.4 [PM] Gherkin + Playwright e2e:新使用者登入→自動進自己的店;一般成員看不到組織相關字樣;管理員看得到切換器;全綠才勾
+- [ ] 7.5 [PM] 部署底座並以手機實機(adb)回測登入後首頁無溢出
