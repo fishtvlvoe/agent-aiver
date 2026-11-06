@@ -38,7 +38,8 @@
   - 5.1–5.4 證據。測到的:核心 node --test 77/77、底座 packages/api vitest 103/103、apps/saas tsc exit 0(commit 3c68c5b、88f29659、d9d56b24)。還沒驗的:後台畫面未在瀏覽器開過;開關寫入與稽核不在同一交易;遷移 0006 未上線。
 - [x] 5.5 [PM] Gherkin + e2e:未填金鑰回固定話術、開通後可用、一般成員不可改;測試全綠才勾
   - 5.5 證據。測到的:底座 apps/saas/tests/line-admin/model-key-gate.feature+spec.ts 本機 e2e 4 passed(M1 店主不能改、M2 成員 403、M3 管理員切換後讀回並切回、M4 未填金鑰不外露);tsc exit 0;另有核心單元測試 84/84(未填金鑰回固定話術、開通後可用)。還沒驗的:「開通後」頁面文字未斷言(UI 無獨立狀態標籤);只在本機驗,線上未跑 e2e;未驗 LINE 實機在修正後的核心版本上回覆。
-- [ ] 5.6 [等老魚] 提示話術與按鈕用字過目;線上遷移 0006 與部署批准
+- [x] 5.6 [等老魚] 提示話術與按鈕用字過目;線上遷移 0006 與部署批准
+  - 5.6 證據。測到的:老魚 2026-11-06 逐區過目 7 區用字(客人固定回覆、知識庫、LINE 設定、對話、用量、模型設定、平台管理員店家頁)全部「都可以」,紀錄見 agent-saas-demo/docs/sr-drafts/rebuild-on-starter-notes.md Q186;遷移 0006 與部署已於 2026-11-06 批准並完成。還沒驗的:無。
 
 ## 6. Cloudflare AI(Q179)
 - [x] 6.1 [PM] 核心與後台:新增供應商 cloudflare = 店家填自己的 Account ID + API Token,走 Cloudflare OpenAI 相容端點;後台恢復該選項並可更新模型清單(用 Cloudflare 即時目錄,不再寫死 3 個)
