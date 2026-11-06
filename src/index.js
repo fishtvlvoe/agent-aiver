@@ -8,7 +8,7 @@ export default {
     const path = new URL(request.url).pathname;
     const m = path.match(/^\/webhook\/([^/]+)$/);
     if (request.method === "POST" && m) {
-      return handleWebhook(request, env, decodeURIComponent(m[1]));
+      return handleWebhook(request, env, decodeURIComponent(m[1]), ctx);
     }
     if (path.startsWith("/api/")) {
       return Response.json(RETIRED_BODY, { status: 410 });

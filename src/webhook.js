@@ -13,7 +13,7 @@ export async function resolveTenantSecret(env, tenant) {
 }
 
 // POST /webhook/:tenantSlug —— LINE webhook 入口
-export async function handleWebhook(request, env, slug) {
+export async function handleWebhook(request, env, slug, ctx) {
   const tenant = await getTenantBySlug(env, slug);
   if (!tenant) return new Response("tenant not found", { status: 404 });
   // 9.4 中台停用後 webhook 拒收
@@ -31,6 +31,11 @@ export async function handleWebhook(request, env, slug) {
   if (!tenant.line_secret_verified_at) await markSecretVerified(env, tenant);
 
   const events = JSON.parse(body).events ?? [];
+  // 有 ctx 時先回 200、背景處理，避免 AI 呼叫拖慢導致 LINE 端中斷請求
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(handleLineEvents(env, tenant, events).catch((err) => console.error("[webhook] background failed", err?.message)));
+    return Response.json({ ok: true, queued: true });
+  }
   const result = await handleLineEvents(env, tenant, events);
   return Response.json({ ok: true, ...result });
 }
