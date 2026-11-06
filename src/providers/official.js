@@ -6,9 +6,8 @@ export function createOpenAIProvider({ name = null, baseUrl, apiKey, model, fetc
     model,
     async chat({ system, storeCard, faqs, history, maxTokens }) {
       const messages = [
-        { role: "system", content: system },
-        { role: "system", content: storeCard },
-        { role: "system", content: faqs },
+        // 合併成單一 system：Gemini 相容介面對多則 system 會忽略鐵則（2026-11-07 實測）
+        { role: "system", content: [system, storeCard, faqs].join("\n\n") },
         ...history,
       ];
       let lastError;
