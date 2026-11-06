@@ -24,6 +24,7 @@ const MIGRATIONS = [
   "0006_bot_store_use_platform_model.sql",
   "0007_bot_store_model_account_id.sql",
   "0008_bot_store_cf_oauth.sql",
+  "0009_bot_store_persona.sql",
 ];
 
 // node:sqlite 包成與 D1 相同介面；run() 回 meta.changes 與 D1 一致，樂觀鎖才判得出輸贏

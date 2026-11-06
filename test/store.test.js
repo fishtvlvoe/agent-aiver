@@ -25,6 +25,7 @@ const MIGRATIONS = [
   "0006_bot_store_use_platform_model.sql",
   "0007_bot_store_model_account_id.sql",
   "0008_bot_store_cf_oauth.sql",
+  "0009_bot_store_persona.sql",
 ];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
