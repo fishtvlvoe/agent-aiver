@@ -59,7 +59,13 @@ async function resolveProviders(env, tenant, fetchImpl) {
     for (const g of groups) {
       const baseUrl = resolveProviderBaseUrl(g.provider, g.baseUrl, env);
       if (!baseUrl || !g.apiKeyEnc || !g.model) continue;
-      const apiKey = await unwrapSecret(password, g.apiKeyEnc);
+      // 舊金鑰解不開就略過這一組，改走下一組或 env 預設，不讓整則回覆失敗
+      let apiKey;
+      try {
+        apiKey = await unwrapSecret(password, g.apiKeyEnc);
+      } catch {
+        continue;
+      }
       providers.push(createOpenAIProvider({ baseUrl, apiKey, model: g.model, fetchImpl }));
     }
   }
