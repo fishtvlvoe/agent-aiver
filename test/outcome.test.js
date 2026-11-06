@@ -20,6 +20,8 @@ test("假設 AI 回兜底話術；當 分類；那麼 missed", () => {
 });
 test("假設 AI 回「這題我確認後回覆您」；當 分類；那麼 missed", () => {
   assert.equal(classifyOutcome("這題我確認後回覆您", "營業時間？"), "missed");
+  assert.equal(classifyOutcome("這個我先不亂說，我確認後，再回覆你喔", "有賣貓砂嗎"), "missed");
+  assert.equal(classifyOutcome("我們十點開", "幾點開"), "resolved");
 });
 test("假設 AI 正常回答；當 分類；那麼 resolved", () => {
   assert.equal(classifyOutcome("滿 599 免運喔！", "運費多少"), "resolved");

@@ -8,7 +8,7 @@ export function classifyOutcome(aiReply, userText) {
   if (
     (aiReply ?? "").includes("[MISS]") ||
     (aiReply ?? "").includes(FALLBACK_TEXT) ||
-    (aiReply ?? "").includes("這題我確認後回覆您")
+    /我確認後[，,\s]*(再)?回覆/.test(aiReply ?? "")
   ) {
     return "missed";
   }
