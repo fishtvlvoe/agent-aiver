@@ -11,6 +11,7 @@ import { writeAudit, writeConversation, getUsageCount, getFaqs, incrementUsage }
 export const HANDOFF_REPLY = "已幫您轉達，真人會盡快回覆";
 export const RATE_LIMITED_REPLY = "請稍等，我們盡快回覆";
 export const MONTHLY_LIMITED_REPLY = "店家將盡快親自回覆您";
+export const NO_MODEL_REPLY = "店家尚未設定 AI，請稍後由店家親自回覆";
 const HANDOFF_KEYWORDS = /(真人|客服|轉接|人工)/;
 
 // 解析 tenant 的 LINE access token：共用實作在 src/lib/tenant-token.js（問題 12 抽出）
@@ -37,6 +38,11 @@ async function safeReply(env, tenant, event, text, fetchImpl) {
   } catch (err) {
     await writeAudit(env, tenant, "line_reply_failed", { message: String(err?.message ?? err) });
   }
+}
+
+// 5.2 店家有自己的金鑰，或被平台開通「使用平台模型」，才允許呼叫任何模型
+function hasModelAccess(tenant) {
+  return (tenant.model_mode === "custom" && !!tenant.model_key_enc) || !!tenant.use_platform_model;
 }
 
 // 9.3/問題 11/13 模型供應商解析順序：tenant custom > 平台多組 failover 鍊 > env 預設
@@ -99,6 +105,14 @@ export async function handleLineEvents(env, tenant, events, { fetchImpl = fetch,
         await writeConversation(env, tenant, event, userText, RATE_LIMITED_REPLY, "rate_limited");
         continue;
       }
+    }
+
+    // 5.2 未填自己的金鑰且未開通平台模型：不呼叫任何模型、不計用量，改由店家親自回覆
+    if (!hasModelAccess(tenant)) {
+      await safeReply(env, tenant, event, NO_MODEL_REPLY, fetchImpl);
+      await writeAudit(env, tenant, "model_not_configured", { userId });
+      await writeConversation(env, tenant, event, userText, NO_MODEL_REPLY, "handoff");
+      continue;
     }
 
     // 6.2 月上限煞車：當月 >= 店家上限（空值用平台預設 5000）次不再呼叫模型

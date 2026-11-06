@@ -56,7 +56,7 @@ test("webhook：正確簽名回 200，事件進入回覆管線（寫 conversatio
     const json = await res.json();
     assert.equal(json.ok, true);
     assert.equal(json.handled, 1);
-    // 回覆管線寫了一筆 conversations（無 provider → missed）
+    // 回覆管線寫了一筆 conversations（店家未設定 AI → 固定話術，見 no-model-gate.test.js）
     assert.ok(db.inserts.some((i) => i.sql.includes("bot_conversation")));
     assert.ok(db.inserts.some((i) => i.sql.includes("bot_audit_event"))); // all_providers_failed
   } finally {

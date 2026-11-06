@@ -4,7 +4,7 @@ import { handleLineEvents } from "../src/reply.js";
 
 // 8.4：webhook 回覆管線只拿本租戶 FAQ 組 prompt（資料庫內有別戶 FAQ 也不可洩）
 test("8.4 隔離：prompt 只含本戶 FAQ", async () => {
-  const TENANT = { id: "t-A", slug: "store-a", name: "A 店" };
+  const TENANT = { id: "t-A", slug: "store-a", name: "A 店", use_platform_model: 1 };
   const EVENT = { type: "message", replyToken: "rt", source: { userId: "U1" }, message: { type: "text", text: "運費？" } };
   const db = {
     prepare(sql) {

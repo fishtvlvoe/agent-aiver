@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { handleLineEvents } from "../src/reply.js";
 import { FALLBACK_TEXT } from "../src/providers/failover.js";
 
-const TENANT = { id: "t1", slug: "demo", name: "Demo 店" };
+const TENANT = { id: "t1", slug: "demo", name: "Demo 店", use_platform_model: 1 };
 const FAQS = [{ question: "運費？", answer: "滿 599 免運" }];
 const EVENT = {
   type: "message",

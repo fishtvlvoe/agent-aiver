@@ -22,6 +22,7 @@ const MIGRATIONS = [
   "0003_conscious_polaris.sql",
   "0004_bot_store_monthly_limit.sql",
   "0005_bot_store_secret_verified.sql",
+  "0006_bot_store_use_platform_model.sql",
 ];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
@@ -93,7 +94,16 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     model_provider: "openai",
     monthly_limit: null,
     line_secret_verified_at: null,
+    use_platform_model: 0,
   });
+});
+
+test("getTenantBySlug：usePlatformModel 預設 0，開通後回傳 1（use_platform_model）", async () => {
+  const db = freshDb();
+  db.exec("UPDATE bot_store SET usePlatformModel = 1 WHERE organizationId = 'org-b'");
+  const env = { DB: makeD1(db) };
+  assert.equal((await getTenantBySlug(env, "store-a")).use_platform_model, 0);
+  assert.equal((await getTenantBySlug(env, "store-b")).use_platform_model, 1);
 });
 
 test("getTenantBySlug：monthlyLimit 有設定時回傳店家自訂值（monthly_limit）", async () => {

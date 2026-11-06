@@ -91,7 +91,7 @@ test("整合：同一 user 60 秒內第 4 次被限速", async () => {
     return { status: 200, ok: true, json: async () => ({ choices: [{ message: { content: "答案" } }], usage: {} }) };
   };
   const env = { DB: db, FORM_STATE: kv, OPENAI_API_KEY: "k", LINE_CHANNEL_ACCESS_TOKEN: "t" };
-  const tenant = { id: "t1", slug: "demo", name: "Demo" };
+  const tenant = { id: "t1", slug: "demo", name: "Demo", use_platform_model: 1 };
   const mkEvent = () => ({ type: "message", replyToken: "rt", source: { userId: "U1" }, message: { type: "text", text: "hi" } });
   const NOW = 1_800_000_000_000;
 

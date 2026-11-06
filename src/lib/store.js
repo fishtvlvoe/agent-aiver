@@ -11,7 +11,8 @@ export async function getTenantBySlug(env, slug) {
             s.lineSecretEnc AS line_secret_enc, s.lineTokenEnc AS line_token_enc,
             s.modelMode AS model_mode, s.modelBaseUrl AS model_base_url, s.modelName AS model_name,
             s.modelKeyEnc AS model_key_enc, s.modelProvider AS model_provider,
-            s.monthlyLimit AS monthly_limit, s.lineSecretVerifiedAt AS line_secret_verified_at
+            s.monthlyLimit AS monthly_limit, s.lineSecretVerifiedAt AS line_secret_verified_at,
+            s.usePlatformModel AS use_platform_model
      FROM organization o JOIN bot_store s ON s.organizationId = o.id
      WHERE o.slug = ?`,
   )

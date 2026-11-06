@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { handleLineEvents } from "../src/reply.js";
 import { monthKeyTW } from "../src/lib/month.js";
 
-const TENANT = { id: "t1", slug: "demo", name: "Demo 店" };
+const TENANT = { id: "t1", slug: "demo", name: "Demo 店", use_platform_model: 1 };
 const EVENT = {
   type: "message",
   replyToken: "rt-1",
