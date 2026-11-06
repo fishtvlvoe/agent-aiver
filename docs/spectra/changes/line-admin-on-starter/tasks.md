@@ -19,12 +19,12 @@
 ## 3. 機器人核心(Cloudflare-Worker-LINE)
 
 - [x] 3.1 [重] 機器人回覆邏輯不變:核心改讀底座資料表(store.js、webhook、reply),月上限讀 monthly_limit。證據:commit d71cd56、4bf2ddb、d17f9e8、32d9f98;`node --test test/` 135 測試 118 通過(失敗 17 筆皆為舊後台測試:faqs-crud 5、conversations-filter 4、model-settings 4、line-settings 4)
-- [ ] 3.2 [輕] 舊 web/ 登入頁與 /api/bind 下線並留轉址,移除對應舊後台測試
-- [ ] 3.3 重跑 `node --test test/` 全綠
+- [x] 3.2 [輕] 舊 web/ 登入頁與 /api/bind 下線並留轉址,移除對應舊後台測試。證據:commit 6db064f、f0f0c8d、f2c94a7;本機呼叫 index.js:`POST /api/bind/x`→410、`GET /api/faqs/x`→410、`GET /`→200(還沒驗的:線上 Pages 站 app.aiver.me 尚未重新部署,舊頁面線上仍在)
+- [x] 3.3 重跑 `node --test test/` 全綠。證據:71 測試 71 通過 0 失敗(舊後台測試已移除)
 
 ## 4. 驗收
 
-- [ ] 4.1 補跑 apps/saas tsc --noEmit
+- [x] 4.1 補跑 apps/saas tsc --noEmit。證據:exit 0、無錯誤輸出(commit 755a9e94 之後的 HEAD)
 - [ ] 4.2 Playwright e2e + Gherkin(三身分、390/768/1024/1440、LINE 登入),全綠才算
 - [ ] 4.3 比較測試:同一批 FAQ,Gemini 免費版 vs Cloudflare AI 中文回答(附輸出)
 - [ ] 4.4 [等老魚] 線上遷移 0002–0004(0004 須先於核心部署)、部署核心、綁定底座 D1、設定 LINE_CLIENT_ID/SECRET 與 BOT_WEBHOOK_BASE_URL、提供 CREDENTIAL_ENC_KEY
