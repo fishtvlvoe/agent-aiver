@@ -5,7 +5,7 @@ import { classifyOutcome } from "./lib/outcome.js";
 import { checkRateLimit } from "./lib/ratelimit.js";
 import { monthKeyTW, MONTHLY_LIMIT } from "./lib/month.js";
 import { unwrapSecret, resolveMasterPassword } from "./lib/crypto.js";
-import { resolveProviderBaseUrl } from "./lib/providers-catalog.js";
+import { resolveProviderBaseUrl, resolveCloudflareBaseUrl } from "./lib/providers-catalog.js";
 import { writeAudit, writeConversation, getUsageCount, getFaqs, incrementUsage } from "./lib/store.js";
 
 export const HANDOFF_REPLY = "已幫您轉達，真人會盡快回覆";
@@ -42,15 +42,24 @@ async function safeReply(env, tenant, event, text, fetchImpl) {
 
 // 5.2 店家有自己的金鑰，或被平台開通「使用平台模型」，才允許呼叫任何模型
 function hasModelAccess(tenant) {
-  return (tenant.model_mode === "custom" && !!tenant.model_key_enc) || !!tenant.use_platform_model;
+  return hasOwnModelKey(tenant) || !!tenant.use_platform_model;
+}
+
+// Cloudflare 需要 Account ID 與 API Token 兩者齊全，缺一視為未設定
+function hasOwnModelKey(tenant) {
+  if (tenant.model_mode !== "custom" || !tenant.model_key_enc) return false;
+  return tenant.model_provider !== "cloudflare" || !!tenant.model_account_id;
 }
 
 // 9.3/問題 11/13 模型供應商解析順序：tenant custom > 平台多組 failover 鍊 > env 預設
 async function resolveProviders(env, tenant, fetchImpl) {
   const providers = [];
   if (tenant.model_mode === "custom" && tenant.model_key_enc) {
-    // 問題 13：依 provider 解析 baseUrl（custom 用存的、mirasim 用 env、其餘對照表）
-    const baseUrl = resolveProviderBaseUrl(tenant.model_provider, tenant.model_base_url, env);
+    // 問題 13：依 provider 解析 baseUrl（custom 用存的、mirasim 用 env、其餘對照表）；cloudflare 依 Account ID 組網址
+    const baseUrl =
+      tenant.model_provider === "cloudflare"
+        ? resolveCloudflareBaseUrl(tenant.model_account_id)
+        : resolveProviderBaseUrl(tenant.model_provider, tenant.model_base_url, env);
     const apiKey = await unwrapSecret(resolveMasterPassword(env), tenant.model_key_enc);
     if (baseUrl && apiKey) {
       providers.push(

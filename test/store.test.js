@@ -23,6 +23,7 @@ const MIGRATIONS = [
   "0004_bot_store_monthly_limit.sql",
   "0005_bot_store_secret_verified.sql",
   "0006_bot_store_use_platform_model.sql",
+  "0007_bot_store_model_account_id.sql",
 ];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
@@ -92,10 +93,19 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     model_name: "gpt-a",
     model_key_enc: "enc-key-a",
     model_provider: "openai",
+    model_account_id: null,
     monthly_limit: null,
     line_secret_verified_at: null,
     use_platform_model: 0,
   });
+});
+
+test("getTenantBySlug：cloudflare 的 Account ID 回傳為 model_account_id", async () => {
+  const db = freshDb();
+  db.exec("UPDATE bot_store SET modelProvider = 'cloudflare', modelAccountId = '0123456789abcdef0123456789abcdef' WHERE organizationId = 'org-a'");
+  const env = { DB: makeD1(db) };
+  assert.equal((await getTenantBySlug(env, "store-a")).model_account_id, "0123456789abcdef0123456789abcdef");
+  assert.equal((await getTenantBySlug(env, "store-b")).model_account_id, null);
 });
 
 test("getTenantBySlug：usePlatformModel 預設 0，開通後回傳 1（use_platform_model）", async () => {

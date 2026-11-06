@@ -16,6 +16,13 @@ export function resolveProviderBaseUrl(provider, storedBaseUrl, env = {}) {
   return PROVIDERS[provider]?.baseUrl ?? storedBaseUrl ?? null;
 }
 
+// Cloudflare Workers AI：店家自填 Account ID（32 位 hex，先驗格式再拼進網址）
+const CLOUDFLARE_ACCOUNT_ID_PATTERN = /^[a-f0-9]{32}$/i;
+export function resolveCloudflareBaseUrl(accountId) {
+  if (!accountId || !CLOUDFLARE_ACCOUNT_ID_PATTERN.test(accountId)) return null;
+  return `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1`;
+}
+
 // 向後相容：舊資料只有 baseUrl 沒有 provider 時，比對對照表反推；推不出視為 custom
 export function inferProviderFromBaseUrl(baseUrl) {
   if (!baseUrl) return "custom";
