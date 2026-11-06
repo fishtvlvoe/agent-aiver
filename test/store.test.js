@@ -24,6 +24,7 @@ const MIGRATIONS = [
   "0005_bot_store_secret_verified.sql",
   "0006_bot_store_use_platform_model.sql",
   "0007_bot_store_model_account_id.sql",
+  "0008_bot_store_cf_oauth.sql",
 ];
 
 // node:sqlite 回傳的 row 是無原型物件，轉成一般物件（與 D1 相同）
@@ -97,6 +98,11 @@ test("getTenantBySlug：回傳 snake_case 欄位（沿用舊 tenant 物件形狀
     monthly_limit: null,
     line_secret_verified_at: null,
     use_platform_model: 0,
+    cf_refresh_token_enc: null,
+    cf_access_expires_at: null,
+    cf_oauth_version: 0,
+    cf_refreshing_until: null,
+    cf_oauth_status: null,
   });
 });
 

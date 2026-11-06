@@ -7,6 +7,7 @@ import { monthKeyTW, MONTHLY_LIMIT } from "./lib/month.js";
 import { unwrapSecret, resolveMasterPassword } from "./lib/crypto.js";
 import { resolveProviderBaseUrl, resolveCloudflareBaseUrl } from "./lib/providers-catalog.js";
 import { writeAudit, writeConversation, getUsageCount, getFaqs, incrementUsage } from "./lib/store.js";
+import { ensureFreshCfToken } from "./lib/cf-oauth-refresh.js";
 
 export const HANDOFF_REPLY = "已幫您轉達，真人會盡快回覆";
 export const RATE_LIMITED_REPLY = "請稍等，我們盡快回覆";
@@ -48,11 +49,12 @@ function hasModelAccess(tenant) {
 // Cloudflare 需要 Account ID 與 API Token 兩者齊全，缺一視為未設定
 function hasOwnModelKey(tenant) {
   if (tenant.model_mode !== "custom" || !tenant.model_key_enc) return false;
+  if (tenant.cf_oauth_status === "invalid") return false;
   return tenant.model_provider !== "cloudflare" || !!resolveCloudflareBaseUrl(tenant.model_account_id);
 }
 
 // 9.3/問題 11/13 模型供應商解析順序：tenant custom > 平台多組 failover 鍊 > env 預設
-async function resolveProviders(env, tenant, fetchImpl) {
+async function resolveProviders(env, tenant, fetchImpl, freshAccessToken) {
   const providers = [];
   if (tenant.model_mode === "custom" && tenant.model_key_enc) {
     // 問題 13：依 provider 解析 baseUrl（custom 用存的、mirasim 用 env、其餘對照表）；cloudflare 依 Account ID 組網址
@@ -60,7 +62,8 @@ async function resolveProviders(env, tenant, fetchImpl) {
       tenant.model_provider === "cloudflare"
         ? resolveCloudflareBaseUrl(tenant.model_account_id)
         : resolveProviderBaseUrl(tenant.model_provider, tenant.model_base_url, env);
-    const apiKey = await unwrapSecret(resolveMasterPassword(env), tenant.model_key_enc);
+    // OAuth 連結的店家：用剛續期得到的 access token；手動貼 Token 的店家照舊解開 modelKeyEnc
+    const apiKey = freshAccessToken ?? (await unwrapSecret(resolveMasterPassword(env), tenant.model_key_enc));
     if (baseUrl && apiKey) {
       providers.push(
         createOpenAIProvider({ baseUrl, apiKey, model: tenant.model_name, fetchImpl }),
@@ -134,9 +137,18 @@ export async function handleLineEvents(env, tenant, events, { fetchImpl = fetch,
       continue;
     }
 
+    // Cloudflare OAuth：回覆前確保 access token 還有效；續期失敗且無可用 token → 同樣回固定話術
+    const fresh = await ensureFreshCfToken(env, tenant, { now: Math.floor(now / 1000), fetchImpl });
+    if (!fresh.ok) {
+      await safeReply(env, tenant, event, NO_MODEL_REPLY, fetchImpl);
+      await writeAudit(env, tenant, "model_not_configured", { userId, reason: fresh.reason });
+      await writeConversation(env, tenant, event, userText, NO_MODEL_REPLY, "handoff");
+      continue;
+    }
+
     const faqs = await getFaqs(env, tenant);
     const prompt = buildPrompt({ tenant, faqs, history, userText });
-    const result = await chatWithFailover(await resolveProviders(env, tenant, fetchImpl), prompt);
+    const result = await chatWithFailover(await resolveProviders(env, tenant, fetchImpl, fresh.accessToken), prompt);
 
     if (result.providerFailed) {
       await writeAudit(env, tenant, "all_providers_failed", { userText });
