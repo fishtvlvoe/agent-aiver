@@ -31,5 +31,5 @@ export async function unwrapSecret(password, wrapped) {
 
 // 解析 master key 密碼（開發 fallback 僅本機使用）
 export function resolveMasterPassword(env) {
-  return env.MASTER_KEY ?? env.LINE_CHANNEL_SECRET ?? null;
+  return env.CREDENTIAL_ENC_KEY ?? env.MASTER_KEY ?? env.LINE_CHANNEL_SECRET ?? null;
 }
