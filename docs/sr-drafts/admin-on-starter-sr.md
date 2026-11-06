@@ -66,3 +66,6 @@ bot_store 加 monthlyLimit(空值=平台預設 5000);核心月上限判斷與用
 - 底座本機預覽須用 opennextjs-cloudflare preview + 本機 D1,next dev 不行。
 - e2e 第一輪:7 頁×4 寬度無整頁溢出,表格皆 overflow-x-auto;互動走查進行中。
 - 待問老魚:一般成員可否看對話/用量頁(目前僅管理者,成員見 404)。
+
+## 已轉正式(2026-11-06)
+本草稿已轉為 Spectra change:`docs/spectra/changes/line-admin-on-starter/`(proposal、design、specs、tasks)。打勾與證據以該 tasks.md 為準,本檔不再更新進度。
