@@ -1,0 +1,31 @@
+## 1. 底座資料與 API(opcos-cf-starter,分支 product/line-ai-admin,僅本機)
+
+- [x] 1.1 [重] 開啟 LINE 登入開關 enableLine。證據:commit 9e09354f(測到的:packages/auth 48 測試通過;還沒驗的:實呼叫 `POST /api/auth/line-liff/sign-in` 與真實 LINE 登入)
+- [x] 1.2 [重] 新增機器人四張表與遷移 0002、舊資料搬移腳本。證據:commit 4fa63635、0a87759e(測到的:搬移腳本測試通過;還沒驗的:線上真實資料搬移)
+- [x] 1.3 [重] 店家資料隔離(組織↔店家對應):upsert 於第一次儲存時建立,不加掛點(進度補記,設計見 design.md)。證據:commit cec2d45a、bind/模型/上限 upsert(測到的:API 測試;還沒驗的:無)
+- [x] 1.4 [重] LINE 金鑰綁定需登入:權限與金鑰 API(AES-GCM、僅管理員、取代舊 R1)。證據:commit cec2d45a、755a9e94;packages/api vitest 11 檔 97 通過,成員打寫入 API 全 403(本機互動走查)
+- [x] 1.5 稽核表 bot_audit_event(遷移 0003)與 webhook 網址改讀 BOT_WEBHOOK_BASE_URL。證據:commit 10723495
+- [x] 1.6 每月上限 monthlyLimit(遷移 0004)。證據:commit 415c7a2c
+- [ ] 1.7 [重] Channel secret 以首則 webhook 簽章驗證補確認(bindLine 只驗 access token)
+
+## 2. 底座畫面
+
+- [x] 2.1 窄螢幕不溢出;五個店家頁:知識庫、對話、用量、LINE 設定、模型設定。證據:commit b6cb2cba、7c3cf2d0;本機走查 7 頁×4 寬度無整頁橫向溢出,截圖 ~/Downloads/line-admin-e2e/(還沒驗的:對話頁各分類數字、Android 實機)
+- [x] 2.2 平台中台頁(各店概況、每月上限可設定)。證據:commit 13b5c84f;本機走查上限改 3 重整仍為 3、清空還原
+- [x] 2.3 AI 供應商下拉(Gemini 預設、Cloudflare AI、自訂),模型清單由 Worker 代拉,清單失敗可手動輸入。證據:commit 7c3cf2d0、b41dbfdc、bf0060ab(還沒驗的:Cloudflare AI 清單為寫死 3 筆;Gemini 免費判斷以 id 含 flash)
+- [x] 2.4 登入與註冊只顯示 LINE 登入(Email/密碼與通行金鑰按先前決定保留)。證據:commit 33461ae5(還沒驗的:登入頁截圖在改動前拍的,需重截)
+- [x] 2.5 後台僅限管理員(Q167)。證據:commit 755a9e94,packages/api 97 通過(還沒驗的:apps/saas tsc 該次未跑到)
+
+## 3. 機器人核心(Cloudflare-Worker-LINE)
+
+- [x] 3.1 [重] 機器人回覆邏輯不變:核心改讀底座資料表(store.js、webhook、reply),月上限讀 monthly_limit。證據:commit d71cd56、4bf2ddb、d17f9e8、32d9f98;`node --test test/` 135 測試 118 通過(失敗 17 筆皆為舊後台測試:faqs-crud 5、conversations-filter 4、model-settings 4、line-settings 4)
+- [ ] 3.2 [輕] 舊 web/ 登入頁與 /api/bind 下線並留轉址,移除對應舊後台測試
+- [ ] 3.3 重跑 `node --test test/` 全綠
+
+## 4. 驗收
+
+- [ ] 4.1 補跑 apps/saas tsc --noEmit
+- [ ] 4.2 Playwright e2e + Gherkin(三身分、390/768/1024/1440、LINE 登入),全綠才算
+- [ ] 4.3 比較測試:同一批 FAQ,Gemini 免費版 vs Cloudflare AI 中文回答(附輸出)
+- [ ] 4.4 [等老魚] 線上遷移 0002–0004(0004 須先於核心部署)、部署核心、綁定底座 D1、設定 LINE_CLIENT_ID/SECRET 與 BOT_WEBHOOK_BASE_URL、提供 CREDENTIAL_ENC_KEY
+- [ ] 4.5 [等老魚] 真實 LINE 登入與整合版本統一驗收
