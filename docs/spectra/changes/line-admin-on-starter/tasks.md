@@ -29,3 +29,17 @@
 - [x] 4.3 比較測試:同一批 FAQ,Gemini 免費版 vs Cloudflare AI 中文回答(附輸出)。證據:/Users/fishtv/Downloads/gemini-vs-cfai-comparison.md;Gemini gemini-3.5-flash-lite 8/8 通過、平均 994ms。測到的:Gemini 命中4題、口語2題、無資料2題皆不編造。還沒驗的:Cloudflare AI(核心未實作且 Workers 金鑰 401 缺權限,後台已暫時隱藏該選項,另開 SR 補);Q2「未滿80元」為推論;Q3/Q4 回答殘留「A：」前綴;Q7/Q8 非原句話術;Gemini「免費」判定=id 含 flash;對話頁缺各分類數字、中台無分頁
 - [x] 4.4 [等老魚] 線上遷移 0002–0004(0004 須先於核心部署)、部署核心、綁定底座 D1、設定 LINE_CLIENT_ID/SECRET 與 BOT_WEBHOOK_BASE_URL、提供 CREDENTIAL_ENC_KEY。證據(2026-11-06):底座線上 D1 遷移 0002–0005 回讀皆 ✅;核心 line-ai-saas 已部署並改綁 opcos-cf-starter,https://line-ai-saas.fishandy1213.workers.dev 根路徑 200、未知 slug webhook 404;底座 opcos-cf-starter 已重新部署,/login 200、未登入綁定 API 401;底座 secrets 含 CREDENTIAL_ENC_KEY、LINE_CLIENT_ID/SECRET、BOT_WEBHOOK_BASE_URL(只回讀名稱)。還沒驗的:真實 LINE 登入與真實 webhook 簽章(4.5);舊站資料未搬(老魚決定舊站沒在用);Cloudflare AI 未實作;PR #11 與底座分支 product/line-ai-admin 未推未合併
 - [ ] 4.5 [等老魚] 真實 LINE 登入與整合版本統一驗收
+
+## 5. 店家自填 AI 金鑰(Q178,老魚 2026-11-06 決定)
+- [ ] 5.1 [PM] 新增 bot_store.usePlatformModel(預設關,migration 0006)與核心讀取;底座 schema、get-store 暴露
+- [ ] 5.2 [PM] 核心:店家未填自己金鑰且未開通平台模型時,不呼叫 AI,回固定話術並寫稽核;開通者才走平台 Gemini
+- [ ] 5.3 [PM] 後台模型設定頁:預設供應商要填金鑰,未填時顯示提示;不再列「平台預設」給一般店家
+- [ ] 5.4 [PM] 平台中台:每家店「使用平台模型」開關(需平台管理員)
+- [ ] 5.5 [PM] Gherkin + e2e:未填金鑰回固定話術、開通後可用、一般成員不可改;測試全綠才勾
+- [ ] 5.6 [等老魚] 提示話術與按鈕用字過目;線上遷移 0006 與部署批准
+
+## 6. Cloudflare AI(Q179)
+- [ ] 6.1 [PM] 核心與後台:新增供應商 cloudflare = 店家填自己的 Account ID + API Token,走 Cloudflare OpenAI 相容端點;後台恢復該選項並可更新模型清單(用 Cloudflare 即時目錄,不再寫死 3 個)
+- [ ] 6.2 [PM] Gherkin + e2e/測試:缺 Account ID 或 token 不能儲存、金鑰加密不外露、未填不呼叫
+- [ ] 6.3 [等老魚] 提供有 Workers AI 權限的 token(或店家自己的)做真實回答測試;未測前標 unverified
+- [ ] 6.4 [PM] 線上遷移 0006 後,把 Fish店面(slug fish)的 usePlatformModel 開啟(老魚 Q179 已授權)
