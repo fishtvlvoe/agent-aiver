@@ -6,7 +6,7 @@
 - [x] 1.4 [重] LINE 金鑰綁定需登入:權限與金鑰 API(AES-GCM、僅管理員、取代舊 R1)。證據:commit cec2d45a、755a9e94;packages/api vitest 11 檔 97 通過,成員打寫入 API 全 403(本機互動走查)
 - [x] 1.5 稽核表 bot_audit_event(遷移 0003)與 webhook 網址改讀 BOT_WEBHOOK_BASE_URL。證據:commit 10723495
 - [x] 1.6 每月上限 monthlyLimit(遷移 0004)。證據:commit 415c7a2c
-- [ ] 1.7 [重] Channel secret 以首則 webhook 簽章驗證補確認(bindLine 只驗 access token)
+- [x] 1.7 [重] Channel secret 以首則 webhook 簽章驗證補確認(bindLine 只驗 access token)。證據:底座 commit bb3b3f35(遷移 0005、get-store 回 lineSecretVerifiedAt、重新綁定時清空、設定頁兩種文字)、核心 commit 7935f97(首次驗簽成功才寫、已有值不覆蓋)。測到的:`node --test test/` 73 通過 0 失敗(含新增 webhook 與 store 測試)、packages/api vitest 11 檔 97 通過、apps/saas tsc exit 0。還沒驗的:設定頁狀態文字的實際畫面(未截圖)、遷移 0005 在線上 D1 套用、真實 LINE 訊息觸發(綁定重設清空尚無專屬 API 測試)
 
 ## 2. 底座畫面
 
