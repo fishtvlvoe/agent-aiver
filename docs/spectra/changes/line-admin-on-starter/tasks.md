@@ -40,7 +40,8 @@
 - [ ] 5.6 [等老魚] 提示話術與按鈕用字過目;線上遷移 0006 與部署批准
 
 ## 6. Cloudflare AI(Q179)
-- [ ] 6.1 [PM] 核心與後台:新增供應商 cloudflare = 店家填自己的 Account ID + API Token,走 Cloudflare OpenAI 相容端點;後台恢復該選項並可更新模型清單(用 Cloudflare 即時目錄,不再寫死 3 個)
+- [x] 6.1 [PM] 核心與後台:新增供應商 cloudflare = 店家填自己的 Account ID + API Token,走 Cloudflare OpenAI 相容端點;後台恢復該選項並可更新模型清單(用 Cloudflare 即時目錄,不再寫死 3 個)
+  - 6.1 證據。測到的:核心 81/81、底座 vitest 109/109、tsc exit 0(全為 mock fetch)。還沒驗的:真實 Cloudflare 呼叫與目錄 API 回應格式;遷移 0006、0007 未上線,部署前須先套用。
 - [ ] 6.2 [PM] Gherkin + e2e/測試:缺 Account ID 或 token 不能儲存、金鑰加密不外露、未填不呼叫
 - [ ] 6.3 [等老魚] 提供有 Workers AI 權限的 token(或店家自己的)做真實回答測試;未測前標 unverified
 - [ ] 6.4 [PM] 線上遷移 0006 後,把 Fish店面(slug fish)的 usePlatformModel 開啟(老魚 Q179 已授權)
